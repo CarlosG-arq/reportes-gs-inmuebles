@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Reporte Handyman</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1F4E79">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Handyman">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF1F4;
+    --card:#FFFFFF;
+    --ink:#1B2733;
+    --muted:#5B6B7A;
+    --line:#DCE2E8;
+    --primary:#1F4E79;
+    --primary-dark:#163A5C;
+    --header-bg:#141414;
+    --accent:#D98C2B;
+    --accent-bg:#FCF1E1;
+    --ok:#2E9563;
+    --ok-bg:#E7F5EE;
+    --danger:#D1453B;
+    --danger-bg:#FBEAE9;
+    --box-bg:#FCFBF8;
+    --box-line:#B8B0A0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:60px;}
+  h1,h2,h3{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.2px;margin:0;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  header{position:sticky;top:0;z-index:40;background:var(--header-bg);color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.25);}
+  header .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:1100px;margin:0 auto;}
+  header h1{font-size:19px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  header p{margin:2px 0 0;font-size:11.5px;color:#C9C9C9;font-weight:500;}
+  .headline{min-width:0;flex:1 1 auto;}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;}
+  .logo-badge{background:#fff;border-radius:8px;padding:4px 6px;flex:none;display:flex;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.25);}
+  .logo-badge img{display:block;height:28px;width:auto;}
+  .header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+
+  /* Formato horizontal (computadora): todo cabe en una sola fila, como antes.
+     Formato vertical (teléfono): el encabezado se acomoda en dos renglones
+     —marca arriba, botones abajo— y los botones se reparten en una rejilla
+     que se envuelve de forma ordenada, en vez de desbordarse o amontonarse. */
+  @media (max-width:760px){
+    header{padding:12px 12px;}
+    header .top{flex-direction:column;align-items:stretch;gap:10px;}
+    .brand{justify-content:center;text-align:center;}
+    header h1{font-size:16.5px;white-space:normal;}
+    header p{font-size:10.5px;}
+    .header-actions{justify-content:center;gap:7px;}
+    .save-status{order:-1;width:100%;justify-content:center;margin-bottom:-2px;}
+    .header-actions .btn{flex:1 1 auto;justify-content:center;padding:9px 8px;font-size:12px;min-width:84px;}
+  }
+  @media (max-width:400px){
+    .header-actions .btn{font-size:11px;padding:8px 6px;min-width:0;}
+  }
+  .btn{border:none;border-radius:10px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+  .btn-print{background:var(--accent);color:#141414;padding:10px 14px;font-size:13.5px;}
+  .btn-print:active{transform:scale(.97);}
+  .btn-clear{background:#fff;color:var(--danger);border:1px solid var(--danger);padding:10px 14px;font-size:13.5px;opacity:.45;cursor:not-allowed;}
+  .btn-clear.enabled{opacity:1;cursor:pointer;border-color:var(--danger);}
+  .btn-clear.enabled:active{transform:scale(.97);}
+  .btn-save{background:var(--accent);color:#141414;padding:10px 14px;font-size:13.5px;}
+  .btn-save:active{transform:scale(.97);}
+  .btn-new{background:#fff;color:var(--header-bg);border:1px solid var(--header-bg);padding:10px 14px;font-size:13.5px;}
+  .btn-new:active{transform:scale(.97);}
+  .btn-open{background:#fff;color:var(--primary);border:1px solid var(--primary);padding:10px 14px;font-size:13.5px;}
+  .btn-open:active{transform:scale(.97);}
+  .btn-share{background:#fff;color:var(--primary);border:1px solid var(--primary);padding:10px 14px;font-size:13.5px;}
+  .btn-share:active{transform:scale(.97);}
+  .file-input-hidden{display:none;}
+  .save-status{font-size:10.5px;color:#9BA3AB;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+  .save-dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none;}
+  .doc-actual{font-family:'IBM Plex Mono',monospace;color:var(--accent);font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ubicacion-estado{font-weight:600;}
+  .ubicacion-estado.ok{color:var(--ok);}
+  .ubicacion-estado.error{color:var(--danger);}
+
+  /* Ventana para elegir un reporte ya guardado en este dispositivo. */
+  .doc-picker-overlay{position:fixed;inset:0;background:rgba(20,28,36,.75);z-index:90;display:none;align-items:center;justify-content:center;padding:16px;}
+  .doc-picker-overlay.show{display:flex;}
+  .doc-picker-box{background:var(--card);border-radius:14px;max-width:480px;width:100%;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+  .doc-picker-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);}
+  .doc-picker-head h3{font-size:16px;}
+  .doc-picker-close{background:none;border:none;font-size:16px;color:var(--muted);cursor:pointer;padding:4px 8px;}
+  .doc-picker-lista{overflow-y:auto;padding:8px;}
+  .doc-vacio{padding:24px 12px;text-align:center;color:var(--muted);font-size:13px;}
+  .doc-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line);}
+  .doc-item:last-child{border-bottom:none;}
+  .doc-info{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .doc-info b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .doc-info span{font-size:11px;color:var(--muted);}
+  .doc-acciones{display:flex;align-items:center;gap:6px;flex:none;}
+  .btn-doc-continuar{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;}
+  .btn-doc-continuar:active{transform:scale(.96);}
+  .btn-doc-borrar{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer;}
+  .btn-doc-borrar:active{transform:scale(.96);}
+
+  .wrap{max-width:900px;margin:0 auto;padding:16px;}
+
+  .progress-bar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:14px;}
+  .progress-bar .ring{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:var(--primary);}
+  .progress-bar .txt b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:17px;}
+  .progress-bar .txt span{font-size:11.5px;color:var(--muted);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .card h2{font-size:19px;margin-bottom:2px;}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:14px;}
+
+  .field-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media (min-width:620px){ .field-grid{grid-template-columns:1fr 1fr;} }
+  .field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px;}
+  .field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:14.5px;font-family:'Inter',sans-serif;background:#fff;color:var(--ink);}
+  .field select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6B7A' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:34px;}
+  .field input:focus,.field select:focus{outline:2px solid var(--primary);outline-offset:1px;}
+
+  /* Fondo amarillo tenue sobre cualquier casilla que todavía debe llenarse
+     (vacía y habilitada), en cualquier parte del formulario. */
+  input.campo-pendiente,select.campo-pendiente,textarea.campo-pendiente{background-color:#FFF6C8 !important;}
+
+  .field.campo-bloqueado{opacity:.45;}
+  .field.campo-bloqueado label{cursor:not-allowed;}
+
+  /* Buscador de solo-selección ("combo"): Sucursal / Tienda. */
+  .combo-wrap{position:relative;}
+  .combo-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:230px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 22px rgba(20,28,36,.18);z-index:20;}
+  .combo-list.open{display:block;}
+  .combo-item{padding:9px 12px;font-size:13.5px;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line);}
+  .combo-item:last-child{border-bottom:none;}
+  .combo-item:hover{background:var(--accent-bg);}
+  .combo-empty{padding:9px 12px;font-size:13px;color:var(--muted);font-style:italic;}
+
+  .recap{display:none;text-align:left;border-left:4px solid var(--primary);background:var(--accent-bg);border-radius:0 10px 10px 0;padding:10px 16px;margin-bottom:16px;}
+  .recap.show{display:flex;flex-wrap:wrap;gap:8px 26px;}
+  .recap-item{display:flex;flex-direction:column;min-width:88px;}
+  .recap-item span{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);}
+  .recap-item b{font-size:15px;font-family:'Barlow Condensed',sans-serif;font-weight:700;color:var(--ink);line-height:1.25;}
+
+  .category{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;}
+  .cat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;cursor:pointer;user-select:none;}
+  .cat-head:active{background:var(--bg);}
+  .cat-head .left{min-width:0;flex:1 1 auto;}
+  .cat-head .title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .cat-head h3{font-size:17px;}
+  .cat-head .sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  .cat-head .right{display:flex;align-items:center;gap:10px;flex:none;}
+
+  .cubierta-control{display:flex;align-items:center;gap:6px;flex-wrap:wrap;cursor:default;}
+  .cubierta-control label{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.2px;}
+  .cubierta-control select{font-size:12px;padding:6px 26px 6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:'Inter',sans-serif;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6B7A' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 7px center;background-size:14px;}
+  .cubierta-note{font-size:10.5px;color:var(--danger);font-style:italic;margin-top:8px;}
+  .cat-badge{font-size:11px;font-weight:700;font-family:'IBM Plex Mono',monospace;padding:4px 9px;border-radius:20px;background:var(--bg);color:var(--muted);}
+  .cat-badge.complete{background:var(--ok-bg);color:var(--ok);}
+  .chevron{width:20px;height:20px;flex:none;transition:transform .2s;color:var(--muted);}
+  .category.open .chevron{transform:rotate(180deg);}
+  .cat-body{display:none;padding:0 16px 16px;}
+  .category.open .cat-body{display:block;}
+
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .photo-grid.single{grid-template-columns:1fr;}
+  @media (max-width:520px){ .photo-grid{grid-template-columns:repeat(2,1fr);} .photo-grid.single .photo-box{min-height:220px;} }
+
+  .photo-box{position:relative;aspect-ratio:1/1;border-radius:10px;border:1.5px dashed var(--box-line);background:var(--box-bg);cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;}
+  .photo-grid.single .photo-box{aspect-ratio:4/3;min-height:320px;}
+  .photo-grid.single .photo-box .hint{font-size:13px;}
+  .photo-grid.single .photo-box .plus{font-size:30px;}
+  .photo-grid.single .photo-box .camera-btn{width:38px;height:38px;font-size:18px;}
+  .photo-box:active{background:#F2EFE8;}
+  .photo-box .hint{font-size:10.5px;color:#9A9280;font-style:italic;line-height:1.3;}
+  .photo-box .plus{font-size:20px;color:var(--box-line);display:block;margin-bottom:4px;}
+  .photo-box.filled{border-style:solid;border-color:var(--ok);}
+  .photo-box img{width:100%;height:100%;object-fit:contain;display:block;background:#fff;}
+  .photo-box .slot-label{position:absolute;top:5px;left:6px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#9A9280;background:rgba(255,255,255,.75);padding:2px 6px;border-radius:6px;z-index:2;pointer-events:none;}
+  .photo-box.filled .slot-label{background:rgba(20,28,36,.55);color:#fff;}
+  .photo-box.bloqueada{opacity:.35;cursor:not-allowed;pointer-events:none;}
+  .photo-box .remove-btn{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;background:rgba(20,28,36,.6);color:#fff;border:none;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:3;}
+  .photo-box .camera-btn{position:absolute;bottom:5px;right:5px;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:3;cursor:pointer;}
+  .photo-box .camera-btn:active{transform:scale(.93);}
+  .photo-box input[type=file]{display:none;}
+
+  .obs-field{margin-top:12px;}
+  .obs-field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:5px;}
+  .obs-field-head label{margin-bottom:0;}
+  .obs-type-select{font-size:12px;padding:6px 26px 6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:'Inter',sans-serif;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6B7A' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 7px center;background-size:14px;}
+  .obs-field textarea:disabled{background:var(--bg);color:var(--muted);cursor:not-allowed;}
+  .cat-detalle{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:10px;line-height:1.4;color:var(--muted);font-style:italic;}
+
+  .visit-banner{background:var(--header-bg);color:#fff;border-radius:12px;padding:14px 18px;margin:28px 0 14px;text-align:center;}
+  .visit-banner:first-child{margin-top:0;}
+  .visit-banner b{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;letter-spacing:.5px;display:block;}
+  .visit-banner span{font-size:11px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+  .cat-detalle b{font-style:normal;font-weight:700;color:var(--muted);}
+  .obs-field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px;}
+  .obs-field textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;font-family:'Inter',sans-serif;background:#fff;color:var(--ink);resize:none;rows:2;line-height:1.35;}
+  .obs-field textarea:focus{outline:2px solid var(--primary);outline-offset:1px;}
+
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;font-size:13px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s;}
+  .toast.show{opacity:1;}
+
+  /* Pantalla de carga mientras se reconstruyen muchas fotografías de golpe
+     (al abrir un progreso guardado), para que nunca se vea como si la
+     página se hubiera quedado congelada o rota. */
+  .loading-overlay{position:fixed;inset:0;background:rgba(20,28,36,.92);z-index:100;display:none;align-items:center;justify-content:center;color:#fff;text-align:center;font-family:'Inter',sans-serif;}
+  .loading-overlay.show{display:flex;}
+  .loading-box{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:14px;font-weight:600;}
+  .loading-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:var(--accent);animation:girar 0.8s linear infinite;}
+  .loading-pct{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);}
+  @keyframes girar{to{transform:rotate(360deg);}}
+
+  .footer-note{text-align:center;color:var(--muted);font-size:11px;padding:20px 10px 0;}
+  .print-help{font-size:11.5px;color:var(--muted);text-align:right;margin-top:4px;}
+  .print-header{display:none;}
+  .print-footer-logo{display:none;}
+
+  /* ---------------- PRINT ---------------- */
+  @media print{
+    @page{ size: letter; margin: 0.4in; }
+    body{padding-bottom:0;background:#fff;}
+    header{position:static;box-shadow:none;}
+    header .top{flex-direction:row;}
+    header .btn-print, header .btn-clear, header .btn-save, header .btn-open, header .btn-new, header .btn-share, header .save-status{display:none;}
+    .doc-picker-overlay, .loading-overlay{display:none !important;}
+    .wrap{max-width:100%;padding:0;}
+    .progress-bar{display:none;}
+
+    /* Encabezado fijo: repite el cintillo de datos en la parte superior de
+       TODAS las páginas impresas, como un encabezado real del documento —
+       en vez de repetirlo dentro del flujo de cada rubro (que es lo que
+       causaba que se mezclara con el contenido de la página siguiente). */
+    .print-header{
+      display:block !important;
+      position:fixed; top:0; left:0; right:0;
+      background:var(--header-bg);
+      padding:9px 0 10px;
+      border-bottom:3px solid var(--accent);
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .ph-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin-bottom:4px;}
+    .ph-recap{display:flex;flex-wrap:wrap;gap:3px 20px;}
+    .ph-recap .item{font-size:11px;color:#fff;white-space:nowrap;font-weight:700;}
+    .ph-recap .item b{color:#B7BEC5;font-weight:700;text-transform:uppercase;margin-right:3px;font-size:8.5px;}
+
+    /* Logotipo fijo en la esquina inferior derecha de TODAS las páginas
+       impresas, igual mecanismo que el encabezado fijo de arriba. */
+    .print-footer-logo{
+      display:block !important;
+      position:fixed; bottom:0.12in; right:0;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    .print-footer-logo img{display:block;height:0.42in;width:auto;opacity:.92;}
+
+    /* Un rubro por página, con espacio reservado arriba para que el
+       encabezado fijo nunca tape ni se mezcle con el contenido. */
+    .category{border:none;border-radius:0;margin-bottom:0;page-break-after:always;break-after:page;box-shadow:none;padding-top:1.05in;padding-bottom:0.5in;}
+    .category:last-child{page-break-after:auto;break-after:auto;}
+    .cat-head{cursor:default;padding:0 0 6px;}
+    .chevron{display:none;}
+    .cat-badge{display:none;}
+
+    /* Banner "Visita N": abre página propia (el rubro que le sigue ya no
+       necesita su propio espacio reservado arriba, porque comparte esa
+       misma página justo debajo del banner). */
+    .visit-banner{page-break-before:always;break-before:page;padding-top:1.05in;margin:0 0 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .visit-banner:first-child{page-break-before:auto;break-before:auto;}
+    .category.first-of-visit{page-break-before:avoid;break-before:avoid;padding-top:0;}
+    .cat-body{display:block !important;padding:0;}
+
+    /* El cintillo dentro de cada rubro ya no se imprime — lo reemplaza el
+       encabezado fijo de arriba, para que no compita por espacio vertical. */
+    .recap{display:none !important;}
+
+    .card{box-shadow:none;border:1px solid var(--line);page-break-after:always;padding-top:1.05in;padding-bottom:0.5in;}
+    /* Con 9 fotos por hoja hay menos margen vertical: rejilla y recuadros un
+       poco más compactos, para que cada sección siga cabiendo en una sola
+       página carta. */
+    .photo-grid{break-inside:avoid;gap:6px;}
+    .photo-box{cursor:default;break-inside:avoid;aspect-ratio:4/3 !important;}
+    .photo-box .slot-label{font-size:8px;padding:1px 5px;}
+    .photo-box .remove-btn{display:none;}
+    .photo-box .camera-btn{display:none;}
+    .obs-field{break-inside:avoid;margin-top:6px;}
+    .obs-field textarea{border:1px solid var(--line);color:var(--ink);}
+    .obs-field textarea:disabled{background:#fff;color:var(--ink);}
+    .cubierta-control select,.obs-type-select{border:1px solid var(--line);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .cat-detalle{break-inside:avoid;margin-top:8px;padding-top:6px;}
+    .footer-note{display:none;}
+
+    /* Al imprimir ya no tiene sentido mostrar el amarillo de "falta llenar"
+       ni el aspecto atenuado de los campos/recuadros bloqueados por el
+       llenado secuencial — para entonces el reporte ya debería estar
+       completo, y de no estarlo, igual no debe verse como un error visual
+       en el PDF. */
+    input.campo-pendiente,select.campo-pendiente,textarea.campo-pendiente{background-color:#fff !important;}
+    .field.campo-bloqueado{opacity:1;}
+    .photo-box.bloqueada{opacity:1;}
+  }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="loading-spin"></div>
+    <div>Cargando progreso guardado…</div>
+    <div class="loading-pct" id="loadingPct">0%</div>
+  </div>
+</div>
+
+<header>
+  <div class="top">
+    <div class="brand">
+      <div class="logo-badge"><img src="data:image/jpeg;base64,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" alt="Grupo Salinas Inmuebles"></div>
+      <div class="headline">
+        <h1>Reporte Handyman</h1>
+        <p id="subheading">Reporte Handyman — Formulario de visita</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="save-status">
+        <span class="save-dot"></span><span id="saveStatusText">Guardado</span>
+        <span class="doc-actual" id="nombreDocumentoActual">Sin guardar todavía</span>
+        <span class="ubicacion-estado" id="ubicacionEstado">📍 Obteniendo ubicación…</span>
+      </div>
+      <button class="btn btn-new" id="btnNuevo" onclick="onClickNuevo()">🆕 Nuevo</button>
+      <button class="btn btn-open" onclick="abrirListaDocumentos()">📂 Abrir</button>
+      <button class="btn btn-save" id="btnGuardar" onclick="guardarCambios()">💾 Guardar</button>
+      <button class="btn btn-share" id="btnCompartir" onclick="compartirReporte()">🔗 Compartir</button>
+      <button class="btn btn-clear" id="btnLimpiar" onclick="onClickLimpiar()" disabled>🗑️ Limpiar todo</button>
+      <button class="btn btn-print" onclick="prepararEImprimir()">🖨️ Generar PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="doc-picker-overlay" id="docPickerOverlay">
+  <div class="doc-picker-box">
+    <div class="doc-picker-head">
+      <h3>Reportes guardados en este dispositivo</h3>
+      <button class="doc-picker-close" onclick="cerrarListaDocumentos()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="doc-picker-lista" id="listaDocumentos"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="print-header" id="printHeader">
+    <div class="ph-title">Reporte Handyman</div>
+    <div class="ph-recap" id="printHeaderRecap"></div>
+  </div>
+
+  <div class="print-footer-logo" id="printFooterLogo">
+    <img src="data:image/png;base64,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" alt="Grupo Salinas Inmuebles">
+  </div>
+
+  <div class="progress-bar">
+    <div class="ring" id="progressRing">0%</div>
+    <div class="txt">
+      <b id="progressCount">0 / 0 fotografías</b>
+      <span>Completa los campos y agrega las fotos de cada rubro. Se guarda automáticamente.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Datos de la visita</h2>
+    <div class="sub">Completa esta información una sola vez — aparecerá automáticamente al inicio de cada rubro del reporte.</div>
+    <div class="field-grid" id="headerFields"></div>
+  </div>
+
+  <div class="recap" id="topRecap"></div>
+
+  <div id="categories"></div>
+
+  <div class="footer-note">Reporte Handyman · Grupo Salinas Inmuebles</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Datos de la visita: etiqueta fija + campo de captura. El valor se guarda una
+// sola vez y se reutiliza (recap) al inicio de cada rubro del reporte.
+// ---------------------------------------------------------------------------
+// Sucursales / Tiendas (Puntos de contacto — columna "Nombre", col. I) y su
+// Tipo de sucursal correspondiente (columna "Formato", col. B). Se usan en
+// un buscador tipo "combo": solo se puede elegir un nombre de esta lista
+// (no se admite texto libre), y al elegir uno se llena en automático el
+// Tipo de Sucursal.
+const SUCURSALES_LISTA = ["BAZ CAPTA OBELISCO","BAZ CAPTA VARIETA","BAZ PANAMERICANA","BDR  GUATEMALA","CEDI Escuintla (Elektra)","CEDI Escuintla (Italika)","CEDI Zona 17","DAZ  NEBAJ","DAZ CABANAS","DAZ CUILCO HUEHUETENANGO","DAZ GENOVA QUETZALTENANGO","DAZ MATAQUESCUINTLA","DAZ RABINAL","DAZ SAN CARLOS SIJA GUATEMALA","DAZ SIBILIA","DAZ TECULUTAN","DAZ TUMBADOR","DIST. ITALIKA BOLIVAR","DIST. ITALIKA CHICHICASTENANGO","DIST. ITALIKA CHIMALTENANGO","DIST. ITALIKA COATEPEQUE","DIST. ITALIKA EL ESTOR","DIST. ITALIKA HUEHUETENANGO","DIST. ITALIKA JALAPA","DIST. ITALIKA JUTIAPA GUATEMALA","DIST. ITALIKA LAS CRUCES","DIST. ITALIKA MAZATE CENTENARIO","DIST. ITALIKA MORALES","DIST. ITALIKA NEBAJ","DIST. ITALIKA PETEN","DIST. ITALIKA PUERTO BARRIOS","DIST. ITALIKA QUICHE","DIST. ITALIKA SAN MARCOS","DIST. ITALIKA SANARATE","DIST. ITALIKA SAYAXCHE","DIST. ITALIKA SOLOLA","DIST. ITALIKA VILLA NUEVA","DIST. ITALIKA VRC COATEPEQUE","DIST. ITALIKA ZACAPA","EKT  NUEVA CONCEPCION","EKT AMATITLAN","EKT ANTIGUA GUATEMALA","EKT ASUNCION MITA GUATEMALA","EKT BARBERENA","EKT BOCA DEL MONTE","EKT CAMOJA GUATEMALA","EKT CENTRA SUR","EKT CHICHICASTENANGO","EKT CHIMALTENANGO","EKT CHIQUIMULA","EKT CHIQUIMULILLA","EKT COATEPEQUE","EKT COBAN","EKT EL PROGRESO GUASTATOYA","EKT ESCUINTLA","EKT ESQUIPULAS GUATEMALA","EKT FLORIDA","EKT FOX","EKT HUEHUETENANGO","EKT HUEHUETENANGO TERMINAL","EKT JALAPA","EKT JOCOTENANGO","EKT JUTIAPA","EKT LA GOMERA","EKT LINDA VISTA GUATEMALA","EKT MALACATAN","EKT MAZATENANGO","EKT MAZATENANGO CENTENARIO","EKT MAZATENANGO PLAZA LAS AMERICAS","EKT MELCHOR DE MENCOS","EKT METATATERMINAL","EKT MIXCO","EKT MORALES","EKT OBELISCO","EKT PALACE","EKT PALIN","EKT PARROQUIA","EKT PATZUN","EKT PETEN","EKT POPTUN","EKT PRADERA XELA","EKT PUERTO BARRIOS","EKT PUERTO SAN JOSE","EKT QUICHE","EKT RETALHULEU","EKT ROOSEVELT","EKT SALAMA","EKT SAN ANTONIO SUCHITEPEQUEZ","EKT SAN BENITO","EKT SAN JOSE PINULA","EKT SAN JUAN SACATEPEQUEZ","EKT SAN LUCAS GUATEMALA","EKT SAN MARTIN JILOTEPEQUE","EKT SAN MIGUEL PETAPA","EKT SAN PEDRO","EKT SAN PEDRO CARCHA","EKT SAN RAFAEL","EKT SANARATE","EKT SANTA CLARA","EKT SANTA LUCIA","EKT SANTA LUCIA (DAZ)","EKT SANTO TOMAS DE CASTILLA","EKT SOLOLA","EKT TECUN UMAN","EKT TERMINAL","EKT TIQUISATE","EKT TOTONICAPAN","EKT TREBOL","EKT VILLAHERMOSA","EKT VILLANUEVA GUATEMALA","EKT XELA AMERICAS","EKT XELA DELCO","EKT XELA SELECTA","EKT ZACAPA","EKT Zona 17","GCC AMATITLAN","GCC AMATITLAN RIESGO","GCC ASUNCION MITA","GCC AYUTLA","GCC AYUTLA RIESGO","GCC BARBERENA","GCC BARBERENA RIESGO","GCC BOSQUES DE SAN NICOLAS","GCC CAMOJA","GCC CHIMALTENANGO","GCC CHIMALTENANGO RIESGO","GCC CHIQUIMULA","GCC CHIQUIMULA RIESGO","GCC CHIQUIMULILLA","GCC CHISEC","GCC CIUDAD CAPITAL","GCC CIUDAD CAPITAL RIESGO","GCC COBAN","GCC COBAN RIESGO","GCC CONCORDIA","GCC EL FRUTAL","GCC EL PROGRESO GUASTATOYA RIESGO","GCC ESCUINTLA RIESGO","GCC FLORENCIA","GCC FLORES COSTA CUCA","GCC GUASTATOYA","GCC HUEHUETENANGO","GCC HUEHUETENANGO RIESGO","GCC JALAPA","GCC JUTIAPA","GCC LA GOMERA","GCC LA LIBERTAD","GCC MALACATAN","GCC MAZATENANGO","GCC MAZATENANGO RIESGO","GCC METRONORTE","GCC MORALES","GCC MORALES RIESGO","GCC NEBAJ","GCC PERIFERICO","GCC PINULA","GCC PINULA RIESGO","GCC POPTUN","GCC PUERTO BARRIOS","GCC QUICHE","GCC QUICHE RIESGO","GCC REHU","GCC SACATEPEQUEZ","GCC SACATEPEQUEZ RIESGO","GCC SALAMA","GCC SALCAJA","GCC SAN BENITO RIESGO","GCC SAN JOSE","GCC SAN JUAN","GCC SAN JUAN RIESGO","GCC SAN LUCAS","GCC SAN MARCOS","GCC SAN MARCOS RIESGO","GCC SANTA CLARA","GCC SANTA ELENA","GCC SANTA LUCIA","GCC SANTA LUCIA RIESGO","GCC SOLOLA","GCC SUCHI","GCC TECPAN","GCC TIQUISATE","GCC TOTONICAPAN","GCC VILLA NUEVA","GCC XELA","GCC XELA RIESGO","GCC ZACAPA","GCC ZUNIL","GT01 ATANASIO","GT01 ATESCATEMPA","GT01 BARTOLOME DE LAS CASAS","GT01 CHAMPERICO","GT01 CHICACAO","GT01 CHIMALTENANGO","GT01 CHISEC","GT01 EL ESTOR IZABAL","GT01 EL NARANJO","GT01 EL RANCHO","GT01 ESCUINTLA","GT01 GUALAN","GT01 GUATEMALA LA MAYA","GT01 GUATEMALA TECPAN","GT01 JACALTENANGO","GT01 JALPATAGUA","GT01 JOYABAJ","GT01 LA BLANCA","GT01 LA DEMOCRACIA","GT01 LA MAQUINA","GT01 LOS AMATES IZABAL","GT01 MOMOSTENANGO","GT01 MONJAS","GT01 MORALES IZABAL","GT01 NAHUALA SOLOLA","GT01 NUEVA SANTA ROSA","GT01 PACHALUM QUICHE","GT01 PALENCIA GUATEMALA","GT01 PATULUL SUCHIPEQUEZ","GT01 PEDRO DE ALVARADO","GT01 PETEN LA LIBERTAD","GT01 PUERTO BARRIOS","GT01 QUETZALTEPEQUE","GT01 RIO DULCE","GT01 SACATEPEQUEZ","GT01 SAN CRISMALL","GT01 SAN CRISTOBAL VERAPAZ","GT01 SAN JOSE PINULA","GT01 SAN JUAN OSTUNCALCO","GT01 SAN LUCAS","GT01 SAN LUCAS TOLIMAN","GT01 SAN MARCOS","GT01 SAN PEDRO PINULA","GT01 SAYAXCHE","GT01 TACANA","GT01 TACTIC","GT01 TAXISCO","GT01 TEJUTLA","GT01 USPANTAN QUICHE","ITK Escuintla","ITK Pto San Jose"];
+const TIPO_POR_SUCURSAL = {
+  "BAZ CAPTA OBELISCO":"VIP",
+  "BAZ CAPTA VARIETA":"VIP",
+  "BAZ PANAMERICANA":"BAZ",
+  "BDR  GUATEMALA":"BDR",
+  "CEDI Escuintla (Elektra)":"CEDI",
+  "CEDI Escuintla (Italika)":"CEDI",
+  "CEDI Zona 17":"CEDI",
+  "DAZ  NEBAJ":"BAZ",
+  "DAZ CABANAS":"BAZ",
+  "DAZ CUILCO HUEHUETENANGO":"BAZ",
+  "DAZ GENOVA QUETZALTENANGO":"BAZ",
+  "DAZ MATAQUESCUINTLA":"BAZ",
+  "DAZ RABINAL":"BAZ",
+  "DAZ SAN CARLOS SIJA GUATEMALA":"BAZ",
+  "DAZ SIBILIA":"BAZ",
+  "DAZ TECULUTAN":"BAZ",
+  "DAZ TUMBADOR":"BAZ",
+  "DIST. ITALIKA BOLIVAR":"ITK Propio",
+  "DIST. ITALIKA CHICHICASTENANGO":"CDT",
+  "DIST. ITALIKA CHIMALTENANGO":"CDT",
+  "DIST. ITALIKA COATEPEQUE":"ITK Propio",
+  "DIST. ITALIKA EL ESTOR":"CDT",
+  "DIST. ITALIKA HUEHUETENANGO":"CDT",
+  "DIST. ITALIKA JALAPA":"CDT",
+  "DIST. ITALIKA JUTIAPA GUATEMALA":"CDT",
+  "DIST. ITALIKA LAS CRUCES":"CDT",
+  "DIST. ITALIKA MAZATE CENTENARIO":"ITK Propio",
+  "DIST. ITALIKA MORALES":"CDT",
+  "DIST. ITALIKA NEBAJ":"CDT",
+  "DIST. ITALIKA PETEN":"ITK Propio",
+  "DIST. ITALIKA PUERTO BARRIOS":"CDT",
+  "DIST. ITALIKA QUICHE":"CDT",
+  "DIST. ITALIKA SAN MARCOS":"CDT",
+  "DIST. ITALIKA SANARATE":"ITK Propio",
+  "DIST. ITALIKA SAYAXCHE":"CDT",
+  "DIST. ITALIKA SOLOLA":"CDT",
+  "DIST. ITALIKA VILLA NUEVA":"ITK Propio",
+  "DIST. ITALIKA VRC COATEPEQUE":"CDT",
+  "DIST. ITALIKA ZACAPA":"ITK Propio",
+  "EKT  NUEVA CONCEPCION":"EKT 250 a 400",
+  "EKT AMATITLAN":"EKT 500 a 1,000",
+  "EKT ANTIGUA GUATEMALA":"EKT 500 a 1,000",
+  "EKT ASUNCION MITA GUATEMALA":"EKT 500 a 1,000",
+  "EKT BARBERENA":"EKT 500 a 1,000",
+  "EKT BOCA DEL MONTE":"EKT 500 a 1,000",
+  "EKT CAMOJA GUATEMALA":"EKT 500 a 1,000",
+  "EKT CENTRA SUR":"EKT 500 a 1,000",
+  "EKT CHICHICASTENANGO":"EKT 500 a 1,000",
+  "EKT CHIMALTENANGO":"EKT 500 a 1,000",
+  "EKT CHIQUIMULA":"EKT 500 a 1,000",
+  "EKT CHIQUIMULILLA":"EKT 500 a 1,000",
+  "EKT COATEPEQUE":"EKT 500 a 1,000",
+  "EKT COBAN":"EKT 500 a 1,000",
+  "EKT EL PROGRESO GUASTATOYA":"EKT 500 a 1,000",
+  "EKT ESCUINTLA":"EKT 500 a 1,000",
+  "EKT ESQUIPULAS GUATEMALA":"EKT 500 a 1,000",
+  "EKT FLORIDA":"EKT 500 a 1,000",
+  "EKT FOX":"EKT 500 a 1,000",
+  "EKT HUEHUETENANGO":"EKT 500 a 1,000",
+  "EKT HUEHUETENANGO TERMINAL":"EKT 500 a 1,000",
+  "EKT JALAPA":"EKT 500 a 1,000",
+  "EKT JOCOTENANGO":"EKT 250 a 400",
+  "EKT JUTIAPA":"EKT 500 a 1,000",
+  "EKT LA GOMERA":"EKT 500 a 1,000",
+  "EKT LINDA VISTA GUATEMALA":"EKT 250 a 400",
+  "EKT MALACATAN":"EKT 500 a 1,000",
+  "EKT MAZATENANGO":"EKT 500 a 1,000",
+  "EKT MAZATENANGO CENTENARIO":"EKT 500 a 1,000",
+  "EKT MAZATENANGO PLAZA LAS AMERICAS":"EKT 500 a 1,000",
+  "EKT MELCHOR DE MENCOS":"EKT 500 a 1,000",
+  "EKT METATATERMINAL":"EKT 500 a 1,000",
+  "EKT MIXCO":"EKT 500 a 1,000",
+  "EKT MORALES":"EKT 500 a 1,000",
+  "EKT OBELISCO":"EKT 500 a 1,000",
+  "EKT PALACE":"EKT 500 a 1,000",
+  "EKT PALIN":"EKT 500 a 1,000",
+  "EKT PARROQUIA":"EKT 500 a 1,000",
+  "EKT PATZUN":"EKT 250 a 400",
+  "EKT PETEN":"EKT 500 a 1,000",
+  "EKT POPTUN":"EKT 500 a 1,000",
+  "EKT PRADERA XELA":"EKT 500 a 1,000",
+  "EKT PUERTO BARRIOS":"EKT 500 a 1,000",
+  "EKT PUERTO SAN JOSE":"EKT 500 a 1,000",
+  "EKT QUICHE":"EKT 500 a 1,000",
+  "EKT RETALHULEU":"EKT 500 a 1,000",
+  "EKT ROOSEVELT":"EKT 500 a 1,000",
+  "EKT SALAMA":"EKT 500 a 1,000",
+  "EKT SAN ANTONIO SUCHITEPEQUEZ":"EKT 250 a 400",
+  "EKT SAN BENITO":"EKT 500 a 1,000",
+  "EKT SAN JOSE PINULA":"EKT 500 a 1,000",
+  "EKT SAN JUAN SACATEPEQUEZ":"EKT 500 a 1,000",
+  "EKT SAN LUCAS GUATEMALA":"EKT 500 a 1,000",
+  "EKT SAN MARTIN JILOTEPEQUE":"EKT 250 a 400",
+  "EKT SAN MIGUEL PETAPA":"EKT 500 a 1,000",
+  "EKT SAN PEDRO":"EKT 500 a 1,000",
+  "EKT SAN PEDRO CARCHA":"EKT 500 a 1,000",
+  "EKT SAN RAFAEL":"EKT 250 a 400",
+  "EKT SANARATE":"EKT 500 a 1,000",
+  "EKT SANTA CLARA":"EKT 250 a 400",
+  "EKT SANTA LUCIA":"EKT 500 a 1,000",
+  "EKT SANTA LUCIA (DAZ)":"EKT 250 a 400",
+  "EKT SANTO TOMAS DE CASTILLA":"EKT 250 a 400",
+  "EKT SOLOLA":"EKT 500 a 1,000",
+  "EKT TECUN UMAN":"EKT 250 a 400",
+  "EKT TERMINAL":"EKT 500 a 1,000",
+  "EKT TIQUISATE":"EKT 500 a 1,000",
+  "EKT TOTONICAPAN":"EKT 500 a 1,000",
+  "EKT TREBOL":"EKT 500 a 1,000",
+  "EKT VILLAHERMOSA":"EKT 500 a 1,000",
+  "EKT VILLANUEVA GUATEMALA":"EKT 500 a 1,000",
+  "EKT XELA AMERICAS":"EKT 500 a 1,000",
+  "EKT XELA DELCO":"EKT 500 a 1,000",
+  "EKT XELA SELECTA":"EKT 500 a 1,000",
+  "EKT ZACAPA":"EKT 500 a 1,000",
+  "EKT Zona 17":"EKT 250 a 400",
+  "GCC AMATITLAN":"GCC",
+  "GCC AMATITLAN RIESGO":"GCC",
+  "GCC ASUNCION MITA":"GCC",
+  "GCC AYUTLA":"GCC",
+  "GCC AYUTLA RIESGO":"GCC",
+  "GCC BARBERENA":"GCC",
+  "GCC BARBERENA RIESGO":"GCC",
+  "GCC BOSQUES DE SAN NICOLAS":"GCC",
+  "GCC CAMOJA":"GCC",
+  "GCC CHIMALTENANGO":"GCC",
+  "GCC CHIMALTENANGO RIESGO":"GCC",
+  "GCC CHIQUIMULA":"GCC",
+  "GCC CHIQUIMULA RIESGO":"GCC",
+  "GCC CHIQUIMULILLA":"GCC",
+  "GCC CHISEC":"GCC",
+  "GCC CIUDAD CAPITAL":"GCC",
+  "GCC CIUDAD CAPITAL RIESGO":"GCC",
+  "GCC COBAN":"GCC",
+  "GCC COBAN RIESGO":"GCC",
+  "GCC CONCORDIA":"GCC",
+  "GCC EL FRUTAL":"GCC",
+  "GCC EL PROGRESO GUASTATOYA RIESGO":"GCC",
+  "GCC ESCUINTLA RIESGO":"GCC",
+  "GCC FLORENCIA":"GCC",
+  "GCC FLORES COSTA CUCA":"GCC",
+  "GCC GUASTATOYA":"GCC",
+  "GCC HUEHUETENANGO":"GCC",
+  "GCC HUEHUETENANGO RIESGO":"GCC",
+  "GCC JALAPA":"GCC",
+  "GCC JUTIAPA":"GCC",
+  "GCC LA GOMERA":"GCC",
+  "GCC LA LIBERTAD":"GCC",
+  "GCC MALACATAN":"GCC",
+  "GCC MAZATENANGO":"GCC",
+  "GCC MAZATENANGO RIESGO":"GCC",
+  "GCC METRONORTE":"GCC",
+  "GCC MORALES":"GCC",
+  "GCC MORALES RIESGO":"GCC",
+  "GCC NEBAJ":"GCC",
+  "GCC PERIFERICO":"GCC",
+  "GCC PINULA":"GCC",
+  "GCC PINULA RIESGO":"GCC",
+  "GCC POPTUN":"GCC",
+  "GCC PUERTO BARRIOS":"GCC",
+  "GCC QUICHE":"GCC",
+  "GCC QUICHE RIESGO":"GCC",
+  "GCC REHU":"GCC",
+  "GCC SACATEPEQUEZ":"GCC",
+  "GCC SACATEPEQUEZ RIESGO":"GCC",
+  "GCC SALAMA":"GCC",
+  "GCC SALCAJA":"GCC",
+  "GCC SAN BENITO RIESGO":"GCC",
+  "GCC SAN JOSE":"GCC",
+  "GCC SAN JUAN":"GCC",
+  "GCC SAN JUAN RIESGO":"GCC",
+  "GCC SAN LUCAS":"GCC",
+  "GCC SAN MARCOS":"GCC",
+  "GCC SAN MARCOS RIESGO":"GCC",
+  "GCC SANTA CLARA":"GCC",
+  "GCC SANTA ELENA":"GCC",
+  "GCC SANTA LUCIA":"GCC",
+  "GCC SANTA LUCIA RIESGO":"GCC",
+  "GCC SOLOLA":"GCC",
+  "GCC SUCHI":"GCC",
+  "GCC TECPAN":"GCC",
+  "GCC TIQUISATE":"GCC",
+  "GCC TOTONICAPAN":"GCC",
+  "GCC VILLA NUEVA":"GCC",
+  "GCC XELA":"GCC",
+  "GCC XELA RIESGO":"GCC",
+  "GCC ZACAPA":"GCC",
+  "GCC ZUNIL":"GCC",
+  "GT01 ATANASIO":"GT01",
+  "GT01 ATESCATEMPA":"GT01",
+  "GT01 BARTOLOME DE LAS CASAS":"GT01",
+  "GT01 CHAMPERICO":"GT01",
+  "GT01 CHICACAO":"GT01",
+  "GT01 CHIMALTENANGO":"GT01",
+  "GT01 CHISEC":"GT01",
+  "GT01 EL ESTOR IZABAL":"GT01",
+  "GT01 EL NARANJO":"GT01",
+  "GT01 EL RANCHO":"GT01",
+  "GT01 ESCUINTLA":"GT01",
+  "GT01 GUALAN":"GT01",
+  "GT01 GUATEMALA LA MAYA":"GT01",
+  "GT01 GUATEMALA TECPAN":"GT01",
+  "GT01 JACALTENANGO":"GT01",
+  "GT01 JALPATAGUA":"GT01",
+  "GT01 JOYABAJ":"GT01",
+  "GT01 LA BLANCA":"GT01",
+  "GT01 LA DEMOCRACIA":"GT01",
+  "GT01 LA MAQUINA":"GT01",
+  "GT01 LOS AMATES IZABAL":"GT01",
+  "GT01 MOMOSTENANGO":"GT01",
+  "GT01 MONJAS":"GT01",
+  "GT01 MORALES IZABAL":"GT01",
+  "GT01 NAHUALA SOLOLA":"GT01",
+  "GT01 NUEVA SANTA ROSA":"GT01",
+  "GT01 PACHALUM QUICHE":"GT01",
+  "GT01 PALENCIA GUATEMALA":"GT01",
+  "GT01 PATULUL SUCHIPEQUEZ":"GT01",
+  "GT01 PEDRO DE ALVARADO":"GT01",
+  "GT01 PETEN LA LIBERTAD":"GT01",
+  "GT01 PUERTO BARRIOS":"GT01",
+  "GT01 QUETZALTEPEQUE":"GT01",
+  "GT01 RIO DULCE":"GT01",
+  "GT01 SACATEPEQUEZ":"GT01",
+  "GT01 SAN CRISMALL":"GT01",
+  "GT01 SAN CRISTOBAL VERAPAZ":"GT01",
+  "GT01 SAN JOSE PINULA":"GT01",
+  "GT01 SAN JUAN OSTUNCALCO":"GT01",
+  "GT01 SAN LUCAS":"GT01",
+  "GT01 SAN LUCAS TOLIMAN":"GT01",
+  "GT01 SAN MARCOS":"GT01",
+  "GT01 SAN PEDRO PINULA":"GT01",
+  "GT01 SAYAXCHE":"GT01",
+  "GT01 TACANA":"GT01",
+  "GT01 TACTIC":"GT01",
+  "GT01 TAXISCO":"GT01",
+  "GT01 TEJUTLA":"GT01",
+  "GT01 USPANTAN QUICHE":"GT01",
+  "ITK Escuintla":"ITK Propio",
+  "ITK Pto San Jose":"ITK Propio"
+};
+
+const HEADER_FIELDS = [
+  { key:'empresaProveedora', label:'Proveedor', type:'select', options:["AIRESA /CAMLAC","AIRETEC","ARINCO","ASEMAR","BLINDES","CELECT","CONSPROGUA","DIPSA","DISECO","ELECTROTECNIA","ELEVATEC","ESCAS","FUMICONTROL","FUMISTAR","FUMSERSA","GRUPO DIEZ","IMPSA","INELCO","INFOTEC","MACROPRINT","MMJYM","PANAVISIÓN","PLUS","PUBLIMPRESS TOTAL","R-TEC","ROMARIN","ROTUSHOP","SERVICIOS ELECTRONICOS","SERVICIOS WITING","SERVICON","SERVIPINT","SINCO","SOLDIVER","SOLIMA","SUPRESA","TECNOLOGIA HIBRIDA"] },
+  { key:'sucursal', label:'Sucursal / Tienda', type:'combo', optionsList:SUCURSALES_LISTA },
+  { key:'tipo', label:'Tipo de Sucursal', type:'auto' },
+  { key:'region', label:'Región', type:'select', options:['Nor-oriente','Metropolitana','Occidente','Sur'] },
+  { key:'fechaVisita', label:'Fecha de visita', type:'date' },
+  { key:'encargado', label:'Supervisor GS', type:'select', options:['Patrick','Luis','Rogelio','Arturo','Vinicio','Edwin'] },
+];
+
+// GRID_SLOTS: las 9 fotos de CADA hoja — tanto la principal como su hoja
+// "Fotografía adicional" (misma sección, misma rejilla de 9 espacios, los
+// primeros 3 siempre con el título de Antes/Durante/Después). Así cada
+// sección del documento tiene 2 hojas × 9 fotos = 18 fotos por sección.
+const GRID_SLOTS = ['Antes','Durante','Después','Antes','Durante','Después','Antes','Durante','Después'];
+
+// HOJA_SERVICIO_SLOT: "Hoja de servicio" usa un solo recuadro grande (no la
+// rejilla de 9 fotos), para que la fotografía se vea completa y bien
+// ajustada al imprimir y en pantalla.
+const HOJA_SERVICIO_SLOT = ['Hoja de servicio'];
+
+const CATEGORY_TEMPLATE = [
+  { id:'cubiertas', title:'Cubiertas', sub:'Losa, canales, bajadas de agua pluvial y sellado de filtraciones.', detalle:'Limpieza de losa, canales y bajadas de agua; sellado de filtraciones con impermeabilizante (hasta 10 m, ancho máx. 0.40 m). Daños mayores se reportan de inmediato a supervisión GS, dejando registro por correo electrónico de dicho reporte.', slots:GRID_SLOTS, hojaAdicional:true, controlAcceso:true },
+  { id:'plataformas', title:'Plataformas de equipos', sub:'Limpieza, impermeabilización, pintura anual y estado de los equipos.', detalle:'Limpieza, impermeabilización y pintura una vez al año (marzo). Levantamiento fotográfico del estado de los equipos en cada visita.', slots:GRID_SLOTS, hojaAdicional:true, controlAcceso:true },
+  { id:'plantas', title:'Plantas de emergencia', sub:'Nivel de combustible, refrigerante y batería; limpieza y prueba de encendido.', detalle:'Validación de combustible, refrigerante y batería; limpieza del área; pintura anual (marzo); prueba de encendido en cada visita.', slots:GRID_SLOTS, hojaAdicional:true, controlAcceso:true },
+  { id:'tableros', title:'Tableros / Site / Bunker', sub:'Tableros rotulados, pruebas de transferencia y revisión de A/C.', detalle:'Mantenimiento a tableros eléctricos — debidamente rotulados e identificados —, pruebas de transferencia automática/manual (lunes a jueves, 8:00–9:00 a.m.) y limpieza del área. Incluye revisión de A/C: estado general y baterías de los controles; cualquier desperfecto debe notificarse de inmediato a supervisión de GS, dejando evidencia por correo electrónico.', slots:GRID_SLOTS, hojaAdicional:true },
+  { id:'fachada', title:'Fachada', sub:'Pintura, limpieza, líneas de estacionamiento, aceras y persianas.', detalle:'Limpieza y pintura de fachada hasta una altura máxima de 4 m (rojo, gris, amarillo y blanco según corresponda), pintando lienzos completos; líneas de estacionamiento, aceras y persianas (pintura anual en abril). No aplica a fachadas ACM.', slots:GRID_SLOTS, hojaAdicional:true },
+  { id:'electrico', title:'Sistema eléctrico', sub:'Circuitos, tomacorrientes, tableros, splitter y smart box.', detalle:'Garantizar el funcionamiento correcto de todo el sistema eléctrico de la sucursal, incluyendo splitters y smart box, sin costo adicional para GS.', slots:GRID_SLOTS, hojaAdicional:true },
+  { id:'redes', title:'Redes y cable estructurado', sub:'Puntos de red, patch panel y rack de comunicaciones.', detalle:'Garantizar el correcto funcionamiento de todo el sistema de cable estructurado y punto de red de la sucursal.', slots:GRID_SLOTS, hojaAdicional:true },
+  { id:'iluminacion', title:'Iluminación', sub:'Lámparas y luminarias de toda la sucursal.', detalle:'Todas las lámparas de la sucursal, sin excepción de área, sin costo adicional (excluye reubicaciones y remodelaciones).', slots:GRID_SLOTS, hojaAdicional:true },
+  { id:'sanitarios', title:'Sanitarios / Comedores / Mops / Áreas comunes', sub:'Grifería, drenajes, tinacos y dispensadores.', detalle:'Grifería, drenajes, tinacos y cisternas; revisión mensual de biodigestores; dispensadores de papel y jabón (incluye cambio de artefactos y accesorios).', slots:GRID_SLOTS, hojaAdicional:true },
+  { id:'interior', title:'Interior de la sucursal', sub:'Pisos, puertas, tabiques y extractores.', detalle:'Pisos, puertas, tabiques y extractores de olor o calor dentro de la tienda.', slots:GRID_SLOTS, hojaAdicional:true },
+  { id:'pintura-cielos', title:'Pintura y cielos falsos', sub:'Pintura de toda superficie interna y tipo de cielo (plafón, tablayeso, etc.).', detalle:'Pintura en toda superficie interna de la sucursal (piso de venta, área de banco, bunker, áreas comunes, bodegas, etc.). Todos los cielos deben ser de plafón reticulado, tablayeso u otro tipo de cielo.', slots:GRID_SLOTS, hojaAdicional:true },
+  { id:'mobiliario', title:'Mobiliario', sub:'Cortinas, chapas, gavetas, sillas, vidrios y góndolas.', detalle:'Carrileras, chapas, gavetas, rodos y cambio de shocks de sillas, vidrios quebrados, ajustes a góndolas y racks, y fórmica y/o pintura de mobiliario.', slots:GRID_SLOTS, hojaAdicional:true },
+  { id:'traslados', title:'Traslados y acarreos', sub:'Retiro de material o mobiliario, previa autorización regional.', detalle:'Requiere autorización previa de supervisión regional. El retiro de material o ripio de construcción no genera costo adicional.', slots:GRID_SLOTS, hojaAdicional:true, controlTraslado:true },
+  { id:'adicionales', title:'Reparaciones específicas adicionales', sub:'Ej.: pintura en puertas, cambio de cielo falso, empastado de fisuras, etc.', slots:GRID_SLOTS, hojaAdicional:true },
+  { id:'hoja-servicio', title:'Hoja de servicio', sub:'Adjunte la fotografía de la hoja de servicio firmada y sellada por la unidad de negocio.', slots:HOJA_SERVICIO_SLOT, single:true, hojaAdicional:true },
+  { id:'checklist', title:'Checklist de visita', sub:'Adjunte de 1 a 6 fotografías del checklist mensual de visita completo (una por cada página o sección).', slots:GRID_SLOTS, hojaAdicional:true, soloUltimaVisita:true },
+];
+
+// El documento completo captura las 4 visitas mensuales en un mismo archivo.
+// Los datos generales (Proveedor, Sucursal, Tipo, Región, Fecha, Supervisor) se
+// capturan una sola vez y aplican a las 4 — lo único que se repite es el bloque
+// completo de rubros (de Cubiertas a Checklist de visita), una vez por cada
+// visita, con el número de visita agregado automáticamente a cada título.
+const TOTAL_VISITAS = 4;
+
+// Hojas adicionales por fotografías: cada rubro de cada visita puede crecer
+// de 1 hoja (la principal) hasta un máximo de 4 hojas totales (3 adicionales)
+// mediante la pregunta "¿Es necesario espacio adicional para fotografías?".
+// hojasExtra/hojasExtraResp se indexan por el id base del rubro (ej. "v3_tableros").
+let hojasExtra = {};
+let hojasExtraResp = {};
+const MAX_HOJAS_ADICIONALES = 6;
+
+// CATEGORIES se reconstruye cada vez que se renderiza, para reflejar el
+// número actual de hojas adicionales de cada rubro/visita.
+function buildCategories(){
+  const list = [];
+  for (let v = 1; v <= TOTAL_VISITAS; v++) {
+    let esPrimeraDeLaVisita = true;
+    CATEGORY_TEMPLATE.forEach((tpl) => {
+      // "Checklist de visita" solo se incluye una vez, en la última visita —
+      // condensa las 4 visitas en un solo checklist del documento.
+      if (tpl.soloUltimaVisita && v !== TOTAL_VISITAS) return;
+
+      const baseId = `v${v}_${tpl.id}`;
+      const extra = hojasExtra[baseId] || 0;
+
+      list.push({
+        id: baseId,
+        title: tpl.title,
+        sub: tpl.sub,
+        detalle: tpl.detalle,
+        slots: tpl.slots,
+        single: !!tpl.single,
+        visita: v,
+        esPrimeraDeLaVisita,
+        controlAcceso: !!tpl.controlAcceso,
+        controlTraslado: !!tpl.controlTraslado,
+        familiaEspacio: baseId,
+        necesitaControlEspacio: extra === 0,
+      });
+      esPrimeraDeLaVisita = false;
+
+      // Hojas adicionales: misma sección, mismos espacios de foto que la
+      // hoja principal (sin observaciones, para no repetirlas dos veces) —
+      // se agregan justo después de su hoja principal para que, al imprimir,
+      // salgan como las páginas siguientes. Se agregan únicamente mientras el
+      // usuario responda "Sí" a la pregunta de espacio adicional, hasta un
+      // máximo de MAX_HOJAS_ADICIONALES hojas adicionales por rubro y por
+      // visita.
+      for (let n = 1; n <= extra; n++) {
+        list.push({
+          id: `${baseId}_adicional${n}`,
+          title: `${tpl.title} — Hoja adicional ${n}`,
+          tituloExplicito: true,
+          sub: tpl.single ? 'Fotografía adicional de este rubro.' : 'Fotografías adicionales de este rubro (9 espacios adicionales).',
+          slots: tpl.slots,
+          single: !!tpl.single,
+          visita: v,
+          esPrimeraDeLaVisita: false,
+          esHojaAdicional: true,
+          rubroBase: baseId,
+          familiaEspacio: baseId,
+          necesitaControlEspacio: n === extra,
+        });
+      }
+    });
+  }
+  return list;
+}
+let CATEGORIES = buildCategories();
+
+// Límite de hojas adicionales (igual para todos los rubros) y helpers para
+// el control "¿Es necesario espacio adicional para fotografías?".
+function limiteEspacioAdicional(){ return MAX_HOJAS_ADICIONALES; }
+function extraActual(familia){ return hojasExtra[familia] || 0; }
+function respActual(familia){ return hojasExtraResp[familia] || ''; }
+
+function espacioAdicionalHtml(cat){
+  const familia = cat.familiaEspacio;
+  if(!familia) return '';
+  const extra = extraActual(familia);
+  const limite = limiteEspacioAdicional();
+  if(extra >= limite){
+    return `<div class="cat-detalle" id="espacio-${cat.id}">Se alcanzó el máximo de ${limite} hojas adicionales para este rubro.</div>`;
+  }
+  const resp = respActual(familia);
+  return `
+    <div class="field" id="espacio-${cat.id}" style="margin-top:10px;">
+      <label>¿Es necesario espacio adicional para fotografías?</label>
+      <select onchange="onEspacioAdicionalChange('${familia}', this.value)">
+        <option value="">Selecciona…</option>
+        <option value="SI"${resp==='SI'?' selected':''}>Sí</option>
+        <option value="NO"${resp==='NO'?' selected':''}>No</option>
+      </select>
+    </div>`;
+}
+
+async function onEspacioAdicionalChange(familia, value){
+  hojasExtraResp[familia] = value;
+  if(value === 'SI'){
+    const limite = limiteEspacioAdicional();
+    const actual = extraActual(familia);
+    if(actual < limite){
+      hojasExtra[familia] = actual + 1;
+      hojasExtraResp[familia] = '';
+    }
+  }
+  await scheduleSave('hojasextra', familia);
+  renderCategories();
+}
+
+let headerData = {};
+let photos = {}; // key: `${catId}:${slotIndex}` -> dataURL string
+let observaciones = {}; // key: catId -> texto (máx. 2 líneas)
+let observacionTipo = {}; // key: catId -> 'general' | 'correctivo'
+let cubiertaAcceso = {}; // key: catId (hoja de "Cubiertas") -> {acceso:'SI'|'NO', justificacion}
+let trasladoAcceso = {}; // key: catId (hoja de "Traslados y acarreos") -> {realizo:'SI'|'NO'}
+
+// Convierte a mayúsculas mientras se escribe, preservando la posición del
+// cursor. Se usa en todos los campos de texto libre (no en los desplegables,
+// que ya tienen sus propios valores fijos, ni en el campo de fecha).
+function toUpperPreserveCursor(el){
+  const pos = el.selectionStart;
+  el.value = el.value.toUpperCase();
+  if(pos !== null && el.setSelectionRange) el.setSelectionRange(pos, pos);
+  return el.value;
+}
+
+function totalSlots(){
+  return CATEGORIES.reduce((sum,c)=>sum+c.slots.length, 0);
+}
+function filledSlots(){
+  return Object.keys(photos).filter(k=>photos[k]).length;
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+// ---------------------------------------------------------------------------
+// Marca con un fondo amarillo tenue (clase .campo-pendiente) toda casilla que
+// todavía debe llenarse: campos de texto, número, fecha, buscador o
+// desplegable que estén vacíos y habilitados. Se excluyen archivos,
+// checkboxes/radios y cualquier campo deshabilitado o de solo lectura (ya
+// completado, bloqueado por el orden de llenado, o que simplemente no
+// aplica). Se vuelve a calcular en cada input/change (delegado en document,
+// con requestAnimationFrame para no recalcular de más) y, explícitamente,
+// después de cada redibujado completo de una sección (porque esos
+// redibujados crean elementos nuevos que no traen la clase).
+function campoEstaVacio(el){
+  if(!el || el.disabled || el.readOnly) return false;
+  const tag = el.tagName;
+  if(tag === 'SELECT') return el.value === '';
+  if(tag === 'TEXTAREA') return (el.value || '').toString().trim() === '';
+  if(tag === 'INPUT'){
+    const type = (el.type || '').toLowerCase();
+    if(['file','checkbox','radio','button','submit','hidden','image','range'].includes(type)) return false;
+    return (el.value || '').toString().trim() === '';
+  }
+  return false;
+}
+function actualizarCampoPendienteEl(el){
+  if(!el) return;
+  const tag = el.tagName;
+  if(tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA') return;
+  el.classList.toggle('campo-pendiente', campoEstaVacio(el));
+}
+function actualizarCamposPendientes(root){
+  (root || document).querySelectorAll('input, select, textarea').forEach(actualizarCampoPendienteEl);
+}
+let _campoPendienteRAF = null;
+function solicitarActualizarCamposPendientes(){
+  if(_campoPendienteRAF) return;
+  _campoPendienteRAF = requestAnimationFrame(()=>{ _campoPendienteRAF = null; actualizarCamposPendientes(); aplicarBloqueoSecuencial(); });
+}
+document.addEventListener('input', solicitarActualizarCamposPendientes, true);
+document.addEventListener('change', solicitarActualizarCamposPendientes, true);
+
+// ---------------------------------------------------------------------------
+// Llenado secuencial de los datos de la visita (encabezado): de izquierda a
+// derecha y de arriba hacia abajo, un campo solo se habilita cuando el
+// anterior ya tiene un valor real. A diferencia de campoEstaVacio (que trata
+// cualquier campo deshabilitado como "no vacío" para no pintarlo de amarillo
+// pendiente), aquí necesitamos el valor REAL sin importar si el campo está
+// deshabilitado, porque un campo bloqueado por este mismo mecanismo debe
+// seguir contando como "vacío" para que la cadena no avance de más.
+function campoTieneValorReal(el){
+  if(!el) return false;
+  const tag = el.tagName;
+  if(tag === 'SELECT') return el.value !== '';
+  if(tag === 'TEXTAREA') return (el.value || '').toString().trim() !== '';
+  if(tag === 'INPUT'){
+    const type = (el.type || '').toLowerCase();
+    if(['file','checkbox','radio','button','submit','hidden','image','range'].includes(type)) return true;
+    return (el.value || '').toString().trim() !== '';
+  }
+  return true;
+}
+function aplicarBloqueoSecuencial(root){
+  const box = root || document.getElementById('headerFields');
+  if(!box) return;
+  let previoLleno = true;
+  box.querySelectorAll(':scope > .field').forEach(fieldDiv=>{
+    const el = fieldDiv.querySelector('input, select, textarea');
+    if(!el) return;
+    // Un campo "auto" (p.ej. Tipo de Sucursal) siempre permanece deshabilitado
+    // por su propia naturaleza — el bloqueo secuencial no debe habilitarlo,
+    // solo debe seguir usando su valor real para la cadena siguiente.
+    const esAuto = el.dataset.autofield === '1';
+    if(!previoLleno){
+      if(!esAuto) el.disabled = true;
+      fieldDiv.classList.add('campo-bloqueado');
+    } else {
+      if(!esAuto) el.disabled = false;
+      fieldDiv.classList.remove('campo-bloqueado');
+    }
+    previoLleno = previoLleno && campoTieneValorReal(el);
+  });
+}
+
+// Llenado secuencial de fotografías: un recuadro solo se puede llenar si el
+// recuadro anterior (dentro de la misma categoría) ya tiene foto. El primer
+// recuadro (slotIndex 0) nunca está bloqueado.
+function fotoBloqueada(catId, slotIndex){
+  if(slotIndex <= 0) return false;
+  return !photos[`${catId}:${slotIndex-1}`];
+}
+// Al llenar o quitar una foto solo cambia el estado de bloqueo del SIGUIENTE
+// recuadro (el resto de la cadena ya estaba correctamente bloqueada, porque
+// pointer-events:none impide llenar uno posterior mientras uno anterior siga
+// vacío). Se actualiza solo la clase, sin tocar el innerHTML del recuadro.
+function actualizarBloqueoFoto(catId, slotIndex){
+  const el = document.getElementById(`box-${catId}:${slotIndex}`);
+  if(!el) return;
+  el.classList.toggle('bloqueada', fotoBloqueada(catId, slotIndex));
+}
+
+// ---------------------------------------------------------------------------
+// Render: datos de la visita
+// ---------------------------------------------------------------------------
+function renderHeaderFields(){
+  const box = document.getElementById('headerFields');
+  box.innerHTML = HEADER_FIELDS.map(f=>{
+    const val = headerData[f.key] || '';
+    if(f.type === 'select'){
+      const opts = ['<option value="">Selecciona…</option>']
+        .concat(f.options.map(o=>`<option value="${escapeHtml(o)}"${o===val?' selected':''}>${escapeHtml(o)}</option>`))
+        .join('');
+      return `
+      <div class="field">
+        <label>${escapeHtml(f.label)}</label>
+        <select data-key="${f.key}" onchange="onHeaderInput('${f.key}', this.value)">${opts}</select>
+      </div>`;
+    }
+    // Campo "combo": buscador de solo-selección — se usa para Sucursal /
+    // Tienda, con las 238 sucursales del listado de Puntos de contacto. A
+    // diferencia de un datalist, NO permite escribir texto libre: solo se
+    // puede elegir un nombre de la lista desplegable que aparece al buscar;
+    // si se sale del campo sin elegir una opción válida, el texto escrito
+    // se descarta y vuelve al último valor realmente seleccionado.
+    if(f.type === 'combo'){
+      return `
+      <div class="field">
+        <label>${escapeHtml(f.label)}</label>
+        <div class="combo-wrap">
+          <input type="text" class="combo-input" id="comboinput-${f.key}" data-key="${f.key}" value="${escapeHtml(val)}" placeholder="Escribe para buscar…" autocomplete="off"
+            oninput="onComboInput('${f.key}', this.value)"
+            onfocus="onComboFocus('${f.key}')"
+            onblur="onComboBlur('${f.key}')">
+          <div class="combo-list" id="combolist-${f.key}"></div>
+        </div>
+      </div>`;
+    }
+
+    // Campo "auto": se llena solo (no se puede editar directamente), a
+    // partir de la selección de otro campo — se usa para Tipo de Sucursal,
+    // que depende de la Sucursal / Tienda elegida.
+    if(f.type === 'auto'){
+      return `
+      <div class="field">
+        <label>${escapeHtml(f.label)}</label>
+        <input type="text" data-key="${f.key}" data-autofield="1" value="${escapeHtml(val)}" disabled readonly placeholder="Se completa al elegir Sucursal / Tienda">
+      </div>`;
+    }
+
+    const inputType = f.type === 'date' ? 'date' : 'text';
+    const upperHandler = f.type === 'date' ? '' : "toUpperPreserveCursor(this);";
+    return `
+    <div class="field">
+      <label>${escapeHtml(f.label)}</label>
+      <input type="${inputType}" data-key="${f.key}" value="${escapeHtml(val)}" oninput="${upperHandler}onHeaderInput('${f.key}', this.value)">
+    </div>`;
+  }).join('');
+  actualizarCamposPendientes(box);
+  aplicarBloqueoSecuencial(box);
+}
+
+function onHeaderInput(key, value){
+  headerData[key] = value;
+  // Elegir una Sucursal / Tienda llena en automático su Tipo de Sucursal,
+  // tomado de la columna "Formato" del listado de Puntos de contacto.
+  if(key === 'sucursal'){
+    headerData.tipo = TIPO_POR_SUCURSAL[value] || '';
+    renderHeaderFields();
+  }
+  renderAllRecaps();
+  scheduleSave('header');
+}
+
+// ---------------------------------------------------------------------------
+// Buscador de solo-selección ("combo") para Sucursal / Tienda: muestra una
+// lista filtrada mientras se escribe, pero solo permite tomar un valor de
+// esa lista — nunca texto libre.
+// ---------------------------------------------------------------------------
+let comboQuery = {};
+function comboOptionsFor(key){
+  const f = HEADER_FIELDS.find(x=>x.key===key);
+  return (f && f.optionsList) || [];
+}
+function renderComboList(key, query){
+  const listEl = document.getElementById(`combolist-${key}`);
+  if(!listEl) return;
+  const q = (query || '').trim().toUpperCase();
+  const opts = comboOptionsFor(key).filter(o=> !q || o.toUpperCase().includes(q));
+  if(!opts.length){
+    listEl.innerHTML = '<div class="combo-empty">Sin resultados</div>';
+  } else {
+    listEl.innerHTML = opts.slice(0,80).map(o=>
+      `<div class="combo-item" onmousedown="event.preventDefault();seleccionarCombo('${key}','${o.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">${escapeHtml(o)}</div>`
+    ).join('');
+  }
+  listEl.classList.add('open');
+}
+function onComboFocus(key){
+  comboQuery[key] = '';
+  renderComboList(key, '');
+}
+function onComboInput(key, value){
+  comboQuery[key] = value;
+  renderComboList(key, value);
+}
+function cerrarComboList(key){
+  const listEl = document.getElementById(`combolist-${key}`);
+  if(listEl){ listEl.classList.remove('open'); listEl.innerHTML = ''; }
+}
+function seleccionarCombo(key, valor){
+  const inputEl = document.getElementById(`comboinput-${key}`);
+  if(inputEl) inputEl.value = valor;
+  cerrarComboList(key);
+  onHeaderInput(key, valor);
+}
+function onComboBlur(key){
+  // Pequeño retraso para que, si el blur ocurre por un clic sobre una
+  // opción de la lista, ese clic (onmousedown, con preventDefault) ya haya
+  // sido procesado antes de descartar texto no válido.
+  setTimeout(()=>{
+    cerrarComboList(key);
+    const inputEl = document.getElementById(`comboinput-${key}`);
+    if(inputEl) inputEl.value = headerData[key] || '';
+  }, 150);
+}
+
+function onObsInput(catId, value){
+  observaciones[catId] = value;
+  scheduleSave('obs', catId);
+}
+
+// Habilita/deshabilita el campo de Observaciones según el tipo elegido, sin
+// reconstruir toda la pantalla (igual que refreshBox para las fotos).
+function onObsTypeChange(catId, value){
+  observacionTipo[catId] = value;
+  scheduleSave('obstype', catId);
+  const ta = document.getElementById('obstext-' + catId);
+  if(ta){
+    ta.disabled = !value;
+    ta.placeholder = value ? 'Notas adicionales (máx. 2 líneas)' : 'Selecciona un tipo de observación para habilitar este campo';
+  }
+}
+
+// --- Control de acceso a cubierta (solo en la hoja "Cubiertas" de cada visita) ---
+
+function onCubiertaAccesoChange(catId, value){
+  const d = cubiertaAcceso[catId] = cubiertaAcceso[catId] || {};
+  d.acceso = value;
+  if(value !== 'NO') d.justificacion = '';
+  scheduleSave('cubierta', catId);
+  refreshCubiertaUI(catId);
+}
+
+function onCubiertaJustificacionChange(catId, value){
+  const d = cubiertaAcceso[catId] = cubiertaAcceso[catId] || {};
+  d.justificacion = value;
+  scheduleSave('cubierta', catId);
+  refreshCubiertaUI(catId);
+}
+
+// --- Control de "¿Se realizaron traslados y acarreos?" (solo en la hoja
+// "Traslados y acarreos" de cada visita) — mismo patrón que "Cubiertas" pero
+// más simple: al elegir "NO" se ocultan las fotos de inmediato, sin pedir
+// ninguna justificación adicional. ---
+
+function onTrasladoChange(catId, value){
+  const d = trasladoAcceso[catId] = trasladoAcceso[catId] || {};
+  d.realizo = value;
+  scheduleSave('traslado', catId);
+  refreshControlUI(catId);
+}
+
+// Texto del aviso que reemplaza los recuadros de fotos cuando, por la razón
+// que sea (sin acceso a cubierta, o no hubo traslados/acarreos), no se piden
+// fotografías en esta hoja.
+function notaOcultaTexto(baseId){
+  if(cubiertaOculta(baseId)){
+    const d = cubiertaAcceso[baseId] || {};
+    return `Sin fotografías: sin acceso a la cubierta (${d.justificacion==='construccion' ? 'construcción arriba' : 'dentro de centro comercial'}).`;
+  }
+  if(trasladoOculta(baseId)){
+    return 'Sin fotografías: no se realizaron traslados ni acarreos durante esta visita.';
+  }
+  return '';
+}
+
+// Muestra/oculta el selector de justificación (solo aplica a "Cubiertas") y,
+// cuando corresponde, los recuadros de fotos de esta hoja Y de su hoja
+// adicional — sin reconstruir toda la pantalla. Sirve tanto para "Cubiertas"
+// como para "Traslados y acarreos".
+function refreshControlUI(catId){
+  const d = cubiertaAcceso[catId] || {};
+  const justSel = document.getElementById('cub-just-' + catId);
+  if(justSel) justSel.style.display = d.acceso === 'NO' ? '' : 'none';
+
+  const oculto = cubiertaOculta(catId) || trasladoOculta(catId);
+  const cat = CATEGORIES.find(c=>c.id===catId);
+  const adicionales = CATEGORIES.filter(c=>c.rubroBase===catId);
+  const mensaje = notaOcultaTexto(catId);
+  [cat, ...adicionales].forEach(c=>{
+    if(!c) return;
+    const espacioEl = document.getElementById('espacio-' + c.id);
+    if(espacioEl) espacioEl.style.display = oculto ? 'none' : '';
+    const grid = document.getElementById('grid-' + c.id);
+    if(grid) grid.style.display = oculto ? 'none' : '';
+    if(!grid) return;
+    let nota = grid.nextElementSibling;
+    const esNota = nota && nota.classList && nota.classList.contains('cubierta-note');
+    if(oculto){
+      if(esNota){ nota.textContent = mensaje; }
+      else{
+        const div = document.createElement('div');
+        div.className = 'cubierta-note';
+        div.textContent = mensaje;
+        grid.insertAdjacentElement('afterend', div);
+      }
+    } else if(esNota){
+      nota.remove();
+    }
+  });
+}
+
+// Alias histórico: lo que antes se llamaba refreshCubiertaUI ahora cubre
+// ambos controles (ver refreshControlUI arriba).
+function refreshCubiertaUI(catId){
+  refreshControlUI(catId);
+}
+
+// Campos que se muestran en el recuadro de identificación visible al inicio
+// de cada rubro (y por lo tanto, al inicio de cada página al imprimir).
+const RECAP_FIELDS = [
+  ['empresaProveedora','Proveedor'],
+  ['sucursal','Sucursal'],
+  ['tipo','Tipo de Sucursal'],
+  ['region','Región'],
+  ['fechaVisita','Fecha de visita'],
+  ['encargado','Supervisor GS'],
+];
+
+function recapHtml(){
+  return RECAP_FIELDS
+    .filter(([key])=>headerData[key])
+    .map(([key,label])=>`<div class="recap-item"><span>${escapeHtml(label)}</span><b>${escapeHtml(headerData[key])}</b></div>`)
+    .join('');
+}
+
+function renderAllRecaps(){
+  const html = recapHtml();
+  document.querySelectorAll('.recap').forEach(el=>{
+    el.innerHTML = html;
+    el.classList.toggle('show', !!html);
+  });
+
+  const phRecap = document.getElementById('printHeaderRecap');
+  if(phRecap){
+    phRecap.innerHTML = RECAP_FIELDS
+      .filter(([key])=>headerData[key])
+      .map(([key,label])=>`<span class="item"><b>${escapeHtml(label)}:</b>${escapeHtml(headerData[key])}</span>`)
+      .join('');
+  }
+
+  document.getElementById('subheading').textContent = headerData.sucursal
+    ? `Reporte Handyman — ${headerData.sucursal}`
+    : 'Reporte Handyman — Formulario de visita';
+}
+
+// ---------------------------------------------------------------------------
+// Render: categorías + recuadros de fotos
+// ---------------------------------------------------------------------------
+// Para "Cubiertas": si no hay acceso Y ya se eligió una justificación, se
+// ocultan los recuadros de fotos de esa hoja Y de su hoja adicional (misma
+// sección). Si hay acceso (o aún no se elige justificación), las fotos se
+// piden igual que siempre.
+function cubiertaOculta(catId){
+  const d = cubiertaAcceso[catId];
+  return !!(d && d.acceso === 'NO' && d.justificacion);
+}
+
+// Para "Traslados y acarreos": si se elige "NO", se ocultan de inmediato los
+// recuadros de fotos de esa hoja Y de su hoja adicional (no requiere ninguna
+// justificación, a diferencia de "Cubiertas").
+function trasladoOculta(catId){
+  const d = trasladoAcceso[catId];
+  return !!(d && d.realizo === 'NO');
+}
+
+// Construye el HTML de UNA sola categoría. Se usa tanto desde renderCategories()
+// (rápido, de un solo tirón: formulario vacío o recién reiniciado) como desde
+// renderCategoriesAsync() (por lotes, cediendo el hilo principal entre cada
+// uno) cuando hay que volver a dibujar MUCHAS fotos de golpe —por ejemplo al
+// abrir un progreso guardado— para que el navegador no se vea "congelado".
+function renderUnaCategoria(cat){
+  const filled = cat.slots.filter((_,i)=>photos[`${cat.id}:${i}`]).length;
+  const gridClass = cat.single ? 'photo-grid single' : 'photo-grid';
+
+  const baseControlId = cat.esHojaAdicional ? cat.rubroBase : cat.id;
+  const oculto = cubiertaOculta(baseControlId) || trasladoOculta(baseControlId);
+
+  const boxesHtml = cat.slots.map((slotLabel,i)=>{
+    const key = `${cat.id}:${i}`;
+    const has = !!photos[key];
+    const bloqueada = fotoBloqueada(cat.id,i);
+    return `
+    <div class="photo-box ${has?'filled':''} ${bloqueada?'bloqueada':''}" id="box-${key}" onclick="onBoxClick(event,'${cat.id}',${i})">
+      <span class="slot-label">${escapeHtml(slotLabel)}</span>
+      ${has
+        ? `<img src="${photos[key]}" alt="${escapeHtml(slotLabel)}"><button class="remove-btn" onclick="removePhoto(event,'${cat.id}',${i})" aria-label="Quitar foto">✕</button>`
+        : `<div><span class="plus">＋</span><span class="hint">${escapeHtml(slotLabel)}</span></div><label class="camera-btn" for="filecam-${key}" onclick="event.stopPropagation()" aria-label="Tomar foto con la cámara">📷</label>`
+      }
+      <input type="file" accept="image/*" id="file-${key}" onchange="onFileSelected(event,'${cat.id}',${i})">
+      <input type="file" accept="image/*" capture="environment" id="filecam-${key}" onchange="onFileSelected(event,'${cat.id}',${i})">
+    </div>`;
+  }).join('');
+
+  const bannerHtml = cat.esPrimeraDeLaVisita
+    ? `<div class="visit-banner"><span>Visita ${cat.visita} de ${TOTAL_VISITAS}</span><b>Reporte de visita ${cat.visita}</b></div>`
+    : '';
+  const catClass = cat.esPrimeraDeLaVisita ? 'category first-of-visit' : 'category';
+  const tituloMostrado = cat.tituloExplicito ? cat.title : (cat.esHojaAdicional ? `${cat.title} — Fotografía adicional` : cat.title);
+
+  const cubiertaControlHtml = cat.controlAcceso ? (()=>{
+    const d = cubiertaAcceso[cat.id] || {};
+    return `
+      <div class="cubierta-control" onclick="event.stopPropagation()">
+        <label>¿El inmueble tiene acceso a la cubierta?</label>
+        <select id="cub-acc-${cat.id}" onchange="onCubiertaAccesoChange('${cat.id}', this.value)">
+          <option value="">Selecciona…</option>
+          <option value="SI" ${d.acceso==='SI'?'selected':''}>SI</option>
+          <option value="NO" ${d.acceso==='NO'?'selected':''}>NO</option>
+        </select>
+        <select id="cub-just-${cat.id}" style="display:${d.acceso==='NO'?'':'none'}" onchange="onCubiertaJustificacionChange('${cat.id}', this.value)">
+          <option value="">Selecciona justificación…</option>
+          <option value="construccion" ${d.justificacion==='construccion'?'selected':''}>La sucursal cuenta con una construcción arriba</option>
+          <option value="centro_comercial" ${d.justificacion==='centro_comercial'?'selected':''}>La sucursal se encuentra dentro de un centro comercial</option>
+        </select>
+      </div>`;
+  })() : '';
+
+  const trasladoControlHtml = cat.controlTraslado ? (()=>{
+    const d = trasladoAcceso[cat.id] || {};
+    return `
+      <div class="cubierta-control" onclick="event.stopPropagation()">
+        <label>¿Se realizaron traslados y acarreos durante la visita?</label>
+        <select id="trasl-${cat.id}" onchange="onTrasladoChange('${cat.id}', this.value)">
+          <option value="">Selecciona…</option>
+          <option value="SI" ${d.realizo==='SI'?'selected':''}>SI</option>
+          <option value="NO" ${d.realizo==='NO'?'selected':''}>NO</option>
+        </select>
+      </div>`;
+  })() : '';
+
+  const obsFieldHtml = cat.esHojaAdicional ? '' : (()=>{
+    const tipo = observacionTipo[cat.id] || '';
+    const placeholder = tipo ? 'Notas adicionales (máx. 2 líneas)' : 'Selecciona un tipo de observación para habilitar este campo';
+    return `
+      <div class="obs-field">
+        <div class="obs-field-head">
+          <label>Observaciones</label>
+          <select class="obs-type-select" id="obstype-${cat.id}" onchange="onObsTypeChange('${cat.id}', this.value)">
+            <option value="">Tipo de observación…</option>
+            <option value="general" ${tipo==='general'?'selected':''}>Comentario General</option>
+            <option value="correctivo" ${tipo==='correctivo'?'selected':''}>Correctivo mayor necesario</option>
+          </select>
+        </div>
+        <textarea rows="2" maxlength="220" id="obstext-${cat.id}" ${tipo?'':'disabled'} placeholder="${placeholder}" oninput="toUpperPreserveCursor(this);onObsInput('${cat.id}', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();}">${escapeHtml(observaciones[cat.id]||'')}</textarea>
+      </div>`;
+  })();
+
+  return `
+  ${bannerHtml}
+  <div class="${catClass}" id="cat-${cat.id}">
+    <div class="cat-head" onclick="toggleCategory('${cat.id}')">
+      <div class="left">
+        <div class="title-row">
+          <h3>Visita ${cat.visita} &middot; ${escapeHtml(tituloMostrado)}</h3>
+          ${cubiertaControlHtml}${trasladoControlHtml}
+        </div>
+        <div class="sub">${escapeHtml(cat.sub)}</div>
+      </div>
+      <div class="right">
+        <span class="cat-badge ${filled===cat.slots.length?'complete':''}" id="badge-${cat.id}">${filled}/${cat.slots.length}</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="cat-body">
+      <div class="recap"></div>
+      <div class="${gridClass}" id="grid-${cat.id}" style="display:${oculto?'none':''}">${boxesHtml}</div>
+      ${oculto ? `<div class="cubierta-note">${escapeHtml(notaOcultaTexto(baseControlId))}</div>` : ''}
+      ${obsFieldHtml}
+      ${cat.detalle ? `<div class="cat-detalle"><b>Alcance según manual de proveedores:</b> ${escapeHtml(cat.detalle)}</div>` : ''}
+      ${(cat.necesitaControlEspacio && !oculto) ? espacioAdicionalHtml(cat) : ''}
+    </div>
+  </div>`;
+}
+
+function renderCategories(){
+  CATEGORIES = buildCategories();
+  const box = document.getElementById('categories');
+  box.innerHTML = CATEGORIES.map(renderUnaCategoria).join('');
+  renderAllRecaps();
+  actualizarCamposPendientes(box);
+}
+
+// Igual que renderCategories(), pero por lotes: entre cada lote le cede el
+// control al navegador (requestAnimationFrame) para que la pantalla no se
+// quede congelada mientras se reconstruyen de golpe muchas fotografías (por
+// ejemplo, al abrir un progreso ya avanzado). onProgreso(pct) es opcional,
+// para mostrar un aviso de "cargando…" mientras tanto.
+async function renderCategoriesAsync(onProgreso){
+  CATEGORIES = buildCategories();
+  const box = document.getElementById('categories');
+  box.innerHTML = '';
+  const LOTE = 10;
+  for (let i = 0; i < CATEGORIES.length; i += LOTE) {
+    const lote = CATEGORIES.slice(i, i + LOTE);
+    const temp = document.createElement('div');
+    temp.innerHTML = lote.map(renderUnaCategoria).join('');
+    while (temp.firstChild) box.appendChild(temp.firstChild);
+    if (onProgreso) onProgreso(Math.min(100, Math.round(((i + LOTE) / CATEGORIES.length) * 100)));
+    await new Promise(r => requestAnimationFrame(r));
+  }
+  renderAllRecaps();
+  actualizarCamposPendientes(box);
+}
+
+function toggleCategory(catId){
+  document.getElementById('cat-' + catId).classList.toggle('open');
+}
+
+function onBoxClick(evt, catId, slotIndex){
+  // El botón de cámara es una <label> asociada al input de cámara: al
+  // tocarlo, el navegador dispara un SEGUNDO clic "sintético" sobre ese
+  // input, que también burbujea hasta aquí (stopPropagation() en la propia
+  // etiqueta no alcanza a detener ese segundo clic). Por eso se ignoran
+  // explícitamente los clics que ya vienen de la cámara o de cualquier
+  // input, para que no terminen abriendo también la galería al mismo tiempo.
+  if(evt.target.closest('.remove-btn') || evt.target.closest('.camera-btn') || evt.target.tagName === 'INPUT') return;
+  document.getElementById(`file-${catId}:${slotIndex}`).click();
+}
+
+// ---------------------------------------------------------------------------
+// Carga y compresión de fotos: la imagen se dibuja en un canvas y se ajusta
+// (recorta) automáticamente al tamaño del recuadro — igual que el machote
+// original, pero aquí ocurre solo con seleccionar el archivo, sin pasos extra.
+// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Sello de fecha, hora y lugar en cada fotografía (galería o cámara). Se
+// intenta primero leer el EXIF de la propia foto (fecha/hora y GPS de cuando
+// se tomó, lo más preciso para fotos elegidas de la galería); si la foto no
+// trae esos datos (frecuente al tomarla directo desde el formulario, según el
+// navegador), se usa la hora actual del dispositivo y se pide la ubicación en
+// vivo. El lugar se intenta convertir a un nombre legible (ciudad/colonia) con
+// un servicio gratuito sin necesidad de llave ni cuenta; si no hay internet en
+// ese momento, se deja solo la coordenada GPS, que es igualmente válida como
+// evidencia de ubicación.
+// ---------------------------------------------------------------------------
+function leerExifFecha(view){
+  // Tag 0x9003 (DateTimeOriginal) o 0x0132 (DateTime), formato "YYYY:MM:DD HH:MM:SS"
+  for (const tag of [0x9003, 0x9004, 0x0132]) {
+    const idx = buscarEtiquetaExif(view, tag);
+    if (idx != null) {
+      const texto = leerExifAscii(view, idx);
+      const m = texto && texto.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+      if (m) return new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +m[6]);
+    }
+  }
+  return null;
+}
+
+function leerExifGps(view){
+  try{
+    const latRef = leerExifAscii(view, buscarEtiquetaExif(view, 0x0001));
+    const lonRef = leerExifAscii(view, buscarEtiquetaExif(view, 0x0003));
+    const lat = leerExifRacional3(view, buscarEtiquetaExif(view, 0x0002));
+    const lon = leerExifRacional3(view, buscarEtiquetaExif(view, 0x0004));
+    if (lat == null || lon == null) return null;
+    return {
+      lat: latRef === 'S' ? -lat : lat,
+      lon: lonRef === 'W' ? -lon : lon,
+    };
+  }catch(e){ return null; }
+}
+
+// Parser EXIF mínimo: solo localiza etiquetas por número (sirve tanto para el
+// IFD principal como para el GPS IFD, que es donde EXIF guarda fecha y
+// coordenadas) y lee su valor crudo. No pretende cubrir el estándar completo,
+// solo lo que esta función necesita.
+function buscarEtiquetaExif(view, tagBuscado){
+  if (!view._ifdEntries) return null;
+  const e = view._ifdEntries.find(e => e.tag === tagBuscado);
+  return e ? e.valueOffset : null;
+}
+function leerExifAscii(view, offset){
+  if (offset == null) return null;
+  let s = '';
+  for (let i = 0; i < 64; i++) {
+    const c = view.getUint8(offset + i);
+    if (c === 0) break;
+    s += String.fromCharCode(c);
+  }
+  return s;
+}
+function leerExifRacional3(view, offset){
+  if (offset == null) return null;
+  const leer = o => view.getUint32(o, view._le) / view.getUint32(o + 4, view._le);
+  const g = leer(offset), m = leer(offset + 8), s = leer(offset + 16);
+  return g + m / 60 + s / 3600;
+}
+
+// Recorre el APP1/EXIF de un JPEG y guarda, en view._ifdEntries, la lista de
+// etiquetas encontradas en el IFD principal + Exif SubIFD + GPS IFD (las tres
+// zonas donde puede vivir la fecha original y el GPS).
+function prepararLecturaExif(arrayBuffer){
+  const view = new DataView(arrayBuffer);
+  if (view.getUint16(0) !== 0xFFD8) return null; // no es JPEG
+  let offset = 2;
+  while (offset < view.byteLength - 2) {
+    if (view.getUint8(offset) !== 0xFF) break;
+    const marker = view.getUint8(offset + 1);
+    if (marker === 0xE1) {
+      const exifStart = offset + 4;
+      if (leerExifAscii(view, exifStart) !== 'Exif') { offset += 2 + view.getUint16(offset + 2); continue; }
+      const tiffStart = exifStart + 6;
+      const le = view.getUint16(tiffStart) === 0x4949;
+      view._le = le; view._tiffStart = tiffStart;
+      const primerIfdOffset = view.getUint32(tiffStart + 4, le);
+      const entradas = [];
+      const leerIfd = (ifdOffset) => {
+        const abs = tiffStart + ifdOffset;
+        const n = view.getUint16(abs, le);
+        for (let i = 0; i < n; i++) {
+          const entOffset = abs + 2 + i * 12;
+          const tag = view.getUint16(entOffset, le);
+          const type = view.getUint16(entOffset + 2, le);
+          const count = view.getUint32(entOffset + 4, le);
+          const tamanos = {1:1,2:1,3:2,4:4,5:8,9:4,10:8};
+          const total = (tamanos[type]||1) * count;
+          const valueOffset = total > 4 ? tiffStart + view.getUint32(entOffset + 8, le) : entOffset + 8;
+          entradas.push({ tag, valueOffset });
+          if (tag === 0x8769 || tag === 0x8825) { // Exif SubIFD o GPS IFD: entrar también
+            try{ leerIfd(view.getUint32(entOffset + 8, le)); }catch(e){}
+          }
+        }
+      };
+      try{ leerIfd(primerIfdOffset); }catch(e){}
+      view._ifdEntries = entradas;
+      return view;
+    }
+    offset += 2 + view.getUint16(offset + 2);
+  }
+  return null;
+}
+
+function obtenerUbicacionActual(timeoutMs, altaPrecision){
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject({ code: 0 }); return; }
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      err => reject(err),
+      { timeout: timeoutMs, maximumAge: 0, enableHighAccuracy: !!altaPrecision }
+    );
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Estado de la ubicación: se muestra SIEMPRE visible junto al indicador de
+// "Guardado" (no solo un aviso que aparece y desaparece), para que se vea de
+// un vistazo si está funcionando o por qué no — y para poder diagnosticarlo
+// si sigue sin funcionar en un teléfono en particular.
+// ---------------------------------------------------------------------------
+let ubicacionCache = null;   // {lat, lon, obtenidaEn}: la última posición válida obtenida
+let ubicacionUltimoError = null;
+
+function actualizarEstadoUbicacion(){
+  const el = document.getElementById('ubicacionEstado');
+  if (!el) return;
+  if (ubicacionCache) {
+    el.textContent = '📍 Ubicación activa';
+    el.className = 'ubicacion-estado ok';
+  } else if (ubicacionUltimoError) {
+    const motivos = { 0: 'no soportada en este navegador', 1: 'permiso bloqueado', 2: 'sin señal de ubicación', 3: 'tardó demasiado' };
+    el.textContent = `📍 Sin ubicación (${motivos[ubicacionUltimoError.code] ?? 'error'})`;
+    el.className = 'ubicacion-estado error';
+  } else {
+    el.textContent = '📍 Obteniendo ubicación…';
+    el.className = 'ubicacion-estado';
+  }
+}
+
+function guardarUbicacionObtenida(pos){
+  ubicacionCache = { lat: pos.lat, lon: pos.lon, obtenidaEn: Date.now() };
+  ubicacionUltimoError = null;
+  actualizarEstadoUbicacion();
+}
+
+// Traduce el error de geolocalización a un aviso claro UNA vez por sesión
+// (además de quedar siempre visible en el indicador de arriba), para que
+// quede claro si es un permiso que hay que activar (lo más común) y no un
+// error del formulario.
+let avisoUbicacionMostrado = false;
+function registrarErrorUbicacion(err){
+  ubicacionUltimoError = err;
+  actualizarEstadoUbicacion();
+  if (avisoUbicacionMostrado) return;
+  avisoUbicacionMostrado = true;
+  let msg = 'No se pudo obtener tu ubicación: las fotos se guardarán sin ese dato.';
+  if (err && err.code === 1) {
+    msg = 'El permiso de ubicación está bloqueado para esta página. Actívalo en el candado/ajustes del navegador junto a la barra de direcciones, en "Ubicación", y presiona "🆕 Nuevo" para reintentar.';
+  } else if (err && err.code === 2) {
+    msg = 'No se pudo determinar tu ubicación (revisa que la ubicación/GPS del teléfono esté activada). Las fotos se seguirán guardando, solo sin el lugar por ahora.';
+  } else if (err && err.code === 3) {
+    msg = 'La ubicación tardó demasiado en responder. Las fotos se seguirán guardando, solo sin el lugar por ahora.';
+  }
+  showToast(msg);
+}
+
+// Se usa tanto al cargar la página como antes de cada foto: si ya hay una
+// posición en caché reciente (menos de 5 minutos), se reutiliza al instante
+// sin pedir nada de nuevo. Si no, intenta primero por red/wifi (rápido) y,
+// si eso falla, reintenta forzando el GPS del teléfono (más lento, pero
+// funciona en más situaciones, por ejemplo sin datos móviles).
+async function obtenerUbicacionConReintento(timeoutMs, forzarFresca){
+  if (!forzarFresca && ubicacionCache && (Date.now() - ubicacionCache.obtenidaEn) < 300000) {
+    return { lat: ubicacionCache.lat, lon: ubicacionCache.lon };
+  }
+  try{
+    const pos = await obtenerUbicacionActual(timeoutMs, false);
+    guardarUbicacionObtenida(pos);
+    return pos;
+  }catch(e1){
+    try{
+      const pos2 = await obtenerUbicacionActual(timeoutMs, true);
+      guardarUbicacionObtenida(pos2);
+      return pos2;
+    }catch(e2){
+      registrarErrorUbicacion(e2);
+      return null;
+    }
+  }
+}
+
+// Se pide la ubicación apenas se carga la página (no hasta la primera foto),
+// para que el permiso del navegador se resuelva de entrada.
+function precalentarUbicacion(forzarFresca){
+  actualizarEstadoUbicacion();
+  obtenerUbicacionConReintento(15000, forzarFresca);
+}
+
+function formatoCoordenadas(lat, lon){
+  const na = Math.abs(lat).toFixed(5), no = Math.abs(lon).toFixed(5);
+  return `${na}°${lat>=0?'N':'S'}, ${no}°${lon>=0?'E':'O'}`;
+}
+
+// Reverse-geocoding gratuito, sin llave (apto para uso desde el navegador del
+// proveedor). Si no hay internet en el momento o el servicio tarda más de lo
+// esperado, se cancela y se deja solo la coordenada GPS — nunca bloquea el
+// guardado de la foto.
+async function obtenerNombreLugar(lat, lon, timeoutMs){
+  try{
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs);
+    const resp = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`, { signal: ctrl.signal });
+    clearTimeout(t);
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const partes = [data.locality, data.city, data.principalSubdivision].filter(Boolean);
+    return partes.length ? partes.slice(0,2).join(', ') : null;
+  }catch(e){ return null; }
+}
+
+function formatoFechaHoraSello(d){
+  const pad = n => String(n).padStart(2,'0');
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// Cuenta las fotos que todavía se están procesando (esperando EXIF/GPS/sello)
+// en este momento. "Guardar" espera a que llegue a 0 antes de armar el
+// archivo, para que nunca falte una foto recién agregada por no haber
+// terminado de procesarse todavía.
+let fotosPendientes = 0;
+function esperarFotosPendientes(){
+  return new Promise(resolve => {
+    const revisar = () => { if (fotosPendientes <= 0) resolve(); else setTimeout(revisar, 150); };
+    revisar();
+  });
+}
+
+async function onFileSelected(evt, catId, slotIndex){
+  const file = evt.target.files && evt.target.files[0];
+  evt.target.value = '';
+  if(!file) return;
+  const key = `${catId}:${slotIndex}`;
+  showToast('Procesando fotografía…');
+  fotosPendientes++;
+
+  // Se pide la ubicación en vivo DESDE AHORA MISMO, en paralelo con la
+  // lectura del archivo, para no perder tiempo esperando una cosa detrás de
+  // la otra (y para no dejar pasar el momento en que el toque en la casilla
+  // todavía cuenta como una acción reciente de la persona).
+  const ubicacionEnVivoPromise = obtenerUbicacionConReintento(12000, false);
+
+  try{
+    const arrayBuffer = await file.arrayBuffer();
+
+    // 1) Fecha/lugar originales de la foto, si el archivo los trae (EXIF).
+    let fecha = null, coords = null;
+    try{
+      const view = prepararLecturaExif(arrayBuffer);
+      if (view) {
+        fecha = leerExifFecha(view);
+        coords = leerExifGps(view);
+      }
+    }catch(e){ /* sin EXIF legible: se sigue con los valores en vivo */ }
+
+    // 2) Si la foto no trae esos datos (común al tomarla directo desde el
+    // formulario, y también frecuente porque muchos navegadores quitan el
+    // GPS del EXIF por privacidad al entregar la foto a esta página), se usa
+    // la hora actual y la ubicación en vivo que ya se pidió arriba.
+    if (!fecha) fecha = new Date();
+    if (!coords) coords = await ubicacionEnVivoPromise;
+
+    let lugarTexto = coords ? formatoCoordenadas(coords.lat, coords.lon) : 'Ubicación no disponible';
+    if (coords) {
+      try{
+        const nombre = await obtenerNombreLugar(coords.lat, coords.lon, 3000);
+        if (nombre) lugarTexto = `${nombre} (${lugarTexto})`;
+      }catch(e){ /* sin nombre de lugar: se deja la coordenada */ }
+    }
+
+    const dataUrlOriginal = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(new Blob([arrayBuffer], { type: file.type || 'image/jpeg' }));
+    });
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = reject;
+      im.src = dataUrlOriginal;
+    });
+
+    // Línea 1: empresa proveedora capturada en el encabezado de la visita.
+    // Línea 2: fecha, hora y lugar de la fotografía.
+    const lineasSello = [
+      headerData.empresaProveedora || '',
+      [formatoFechaHoraSello(fecha), lugarTexto].filter(Boolean).join('  ·  '),
+    ].filter(Boolean);
+    const dataUrl = compressImage(img, 1400, 0.82, lineasSello);
+    photos[key] = dataUrl;
+    refreshBox(catId, slotIndex);
+    refreshBadge(catId);
+    refreshProgress();
+    scheduleSave('photo', key);
+  }catch(e){
+    showToast('No se pudo procesar la fotografía. Intenta de nuevo.');
+  }finally{
+    fotosPendientes--;
+  }
+}
+
+function compressImage(img, maxDim, quality, lineasSello){
+  let { width, height } = img;
+  if(width > height && width > maxDim){ height = Math.round(height * (maxDim/width)); width = maxDim; }
+  else if(height > maxDim){ width = Math.round(width * (maxDim/height)); height = maxDim; }
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, width, height);
+
+  const lineas = (Array.isArray(lineasSello) ? lineasSello : [lineasSello]).filter(Boolean);
+  if (lineas.length) {
+    const fontSize = Math.max(11, Math.round(height * 0.028));
+    const lineHeight = Math.round(fontSize * 1.35);
+    const barHeight = lineHeight * lineas.length + Math.round(fontSize * 0.6);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(0, height - barHeight, width, barHeight);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `600 ${fontSize}px Arial, sans-serif`;
+    ctx.textBaseline = 'middle';
+    lineas.forEach((linea, idx) => {
+      const y = height - barHeight + Math.round(fontSize * 0.3) + lineHeight * idx + lineHeight / 2;
+      ctx.fillText(linea, Math.round(fontSize * 0.5), y, width - fontSize);
+    });
+  }
+
+  return canvas.toDataURL('image/jpeg', quality);
+}
+
+function removePhoto(evt, catId, slotIndex){
+  evt.stopPropagation();
+  const key = `${catId}:${slotIndex}`;
+  delete photos[key];
+  refreshBox(catId, slotIndex);
+  refreshBadge(catId);
+  refreshProgress();
+  deleteSaved(key);
+}
+
+function refreshBox(catId, slotIndex){
+  const cat = CATEGORIES.find(c=>c.id===catId);
+  const slotLabel = cat.slots[slotIndex];
+  const key = `${catId}:${slotIndex}`;
+  const has = !!photos[key];
+  const el = document.getElementById(`box-${key}`);
+  el.className = `photo-box ${has?'filled':''} ${fotoBloqueada(catId,slotIndex)?'bloqueada':''}`;
+  el.innerHTML = `
+    <span class="slot-label">${escapeHtml(slotLabel)}</span>
+    ${has
+      ? `<img src="${photos[key]}" alt="${escapeHtml(slotLabel)}"><button class="remove-btn" onclick="removePhoto(event,'${catId}',${slotIndex})" aria-label="Quitar foto">✕</button>`
+      : `<div><span class="plus">＋</span><span class="hint">${escapeHtml(slotLabel)}</span></div><label class="camera-btn" for="filecam-${key}" onclick="event.stopPropagation()" aria-label="Tomar foto con la cámara">📷</label>`
+    }
+    <input type="file" accept="image/*" id="file-${key}" onchange="onFileSelected(event,'${catId}',${slotIndex})">
+    <input type="file" accept="image/*" capture="environment" id="filecam-${key}" onchange="onFileSelected(event,'${catId}',${slotIndex})">`;
+  actualizarBloqueoFoto(catId, slotIndex + 1);
+}
+
+function refreshBadge(catId){
+  const cat = CATEGORIES.find(c=>c.id===catId);
+  const filled = cat.slots.filter((_,i)=>photos[`${catId}:${i}`]).length;
+  const badge = document.getElementById('badge-' + catId);
+  badge.textContent = `${filled}/${cat.slots.length}`;
+  badge.classList.toggle('complete', filled===cat.slots.length);
+}
+
+function refreshProgress(){
+  const total = totalSlots();
+  const done = filledSlots();
+  const pct = total ? Math.round((done/total)*100) : 0;
+  document.getElementById('progressCount').textContent = `${done} / ${total} fotografías`;
+  const ring = document.getElementById('progressRing');
+  ring.textContent = pct + '%';
+  ring.style.background = `conic-gradient(var(--primary) ${pct*3.6}deg, var(--bg) 0deg)`;
+}
+
+// ---------------------------------------------------------------------------
+// Borrador personal: es solo una conveniencia de ESTE dispositivo/navegador
+// (fotos y textos que aún no se han impreso), nunca datos compartidos ni algo
+// que Claude necesite volver a leer, así que se guarda con IndexedDB del propio
+// navegador (reemplaza el window.storage de la cuenta anterior, que no existe
+// en este entorno). Si el navegador bloquea IndexedDB (modo privado, etc.), el
+// formulario sigue funcionando normalmente, solo sin guardado automático.
+// ---------------------------------------------------------------------------
+const DRAFT_DB_NAME = 'handyman_draft';
+const DRAFT_STORE = 'kv';
+function openDraftDb(){
+  return new Promise((resolve, reject)=>{
+    try{
+      if(!window.indexedDB){ reject(new Error('IndexedDB no disponible')); return; }
+      const req = indexedDB.open(DRAFT_DB_NAME, 1);
+      req.onupgradeneeded = ()=>{ req.result.createObjectStore(DRAFT_STORE); };
+      req.onsuccess = ()=>resolve(req.result);
+      req.onerror = ()=>reject(req.error);
+    }catch(e){ reject(e); }
+  });
+}
+const localDraft = {
+  async set(key, value){
+    try{
+      const db = await openDraftDb();
+      return await new Promise(resolve=>{
+        const tx = db.transaction(DRAFT_STORE, 'readwrite');
+        tx.objectStore(DRAFT_STORE).put(value, key);
+        tx.oncomplete = ()=>resolve(true);
+        tx.onerror = ()=>resolve(false);
+      });
+    }catch(e){ return false; }
+  },
+  async get(key){
+    try{
+      const db = await openDraftDb();
+      return await new Promise(resolve=>{
+        const tx = db.transaction(DRAFT_STORE, 'readonly');
+        const req = tx.objectStore(DRAFT_STORE).get(key);
+        req.onsuccess = ()=>resolve({value: req.result});
+        req.onerror = ()=>resolve(null);
+      });
+    }catch(e){ return null; }
+  },
+  async delete(key){
+    try{
+      const db = await openDraftDb();
+      return await new Promise(resolve=>{
+        const tx = db.transaction(DRAFT_STORE, 'readwrite');
+        tx.objectStore(DRAFT_STORE).delete(key);
+        tx.oncomplete = ()=>resolve(true);
+        tx.onerror = ()=>resolve(false);
+      });
+    }catch(e){ return false; }
+  },
+  async list(prefix){
+    try{
+      const db = await openDraftDb();
+      return await new Promise(resolve=>{
+        const tx = db.transaction(DRAFT_STORE, 'readonly');
+        const store = tx.objectStore(DRAFT_STORE);
+        const keys = [];
+        const req = (store.openKeyCursor ? store.openKeyCursor() : store.openCursor());
+        req.onsuccess = (e)=>{
+          const cursor = e.target.result;
+          if(cursor){
+            if(String(cursor.key).indexOf(prefix) === 0) keys.push(cursor.key);
+            cursor.continue();
+          } else {
+            resolve({keys});
+          }
+        };
+        req.onerror = ()=>resolve({keys:[]});
+      });
+    }catch(e){ return {keys:[]}; }
+  }
+};
+
+let saveTimer = null;
+function scheduleSave(kind, key){
+  const statusEl = document.getElementById('saveStatusText');
+  statusEl.textContent = 'Guardando…';
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{
+      if(kind === 'header'){
+        await localDraft.set('handyman:header', JSON.stringify(headerData));
+      } else if(kind === 'photo'){
+        await localDraft.set('handyman:photo:' + key, photos[key]);
+      } else if(kind === 'obs'){
+        await localDraft.set('handyman:obs:' + key, observaciones[key] || '');
+      } else if(kind === 'obstype'){
+        await localDraft.set('handyman:obstype:' + key, observacionTipo[key] || '');
+      } else if(kind === 'cubierta'){
+        await localDraft.set('handyman:cubierta:' + key, JSON.stringify(cubiertaAcceso[key] || {}));
+      } else if(kind === 'traslado'){
+        await localDraft.set('handyman:traslado:' + key, JSON.stringify(trasladoAcceso[key] || {}));
+      } else if(kind === 'hojasextra'){
+        await localDraft.set('handyman:hojasextra:' + key, JSON.stringify({ count: hojasExtra[key]||0, resp: hojasExtraResp[key]||'' }));
+      }
+      statusEl.textContent = 'Guardado';
+    }catch(e){
+      statusEl.textContent = 'No se pudo guardar';
+    }
+  }, 600);
+}
+
+async function deleteSaved(key){
+  try{ await localDraft.delete('handyman:photo:' + key); }catch(e){}
+}
+
+async function cargarDatosGuardados(){
+  try{
+    const h = await localDraft.get('handyman:header');
+    if(h && h.value) headerData = JSON.parse(h.value);
+  }catch(e){ /* sin borrador previo */ }
+
+  try{
+    const listado = await localDraft.list('handyman:photo:');
+    const keys = (listado && listado.keys) || [];
+    await Promise.all(keys.map(async k=>{
+      try{
+        const res = await localDraft.get(k);
+        if(res && res.value){
+          const shortKey = k.replace('handyman:photo:', '');
+          photos[shortKey] = res.value;
+        }
+      }catch(e){}
+    }));
+  }catch(e){ /* sin fotos previas */ }
+
+  try{
+    const listadoObs = await localDraft.list('handyman:obs:');
+    const obsKeys = (listadoObs && listadoObs.keys) || [];
+    await Promise.all(obsKeys.map(async k=>{
+      try{
+        const res = await localDraft.get(k);
+        if(res && res.value){
+          const shortKey = k.replace('handyman:obs:', '');
+          observaciones[shortKey] = res.value;
+        }
+      }catch(e){}
+    }));
+  }catch(e){ /* sin observaciones previas */ }
+
+  try{
+    const listadoObsTipo = await localDraft.list('handyman:obstype:');
+    const obsTipoKeys = (listadoObsTipo && listadoObsTipo.keys) || [];
+    await Promise.all(obsTipoKeys.map(async k=>{
+      try{
+        const res = await localDraft.get(k);
+        if(res && res.value){
+          const shortKey = k.replace('handyman:obstype:', '');
+          observacionTipo[shortKey] = res.value;
+        }
+      }catch(e){}
+    }));
+  }catch(e){ /* sin tipos de observación previos */ }
+
+  try{
+    const listadoCubierta = await localDraft.list('handyman:cubierta:');
+    const cubiertaKeys = (listadoCubierta && listadoCubierta.keys) || [];
+    await Promise.all(cubiertaKeys.map(async k=>{
+      try{
+        const res = await localDraft.get(k);
+        if(res && res.value){
+          const shortKey = k.replace('handyman:cubierta:', '');
+          cubiertaAcceso[shortKey] = JSON.parse(res.value);
+        }
+      }catch(e){}
+    }));
+  }catch(e){ /* sin datos de acceso a cubierta previos */ }
+
+  try{
+    const listadoTraslado = await localDraft.list('handyman:traslado:');
+    const trasladoKeys = (listadoTraslado && listadoTraslado.keys) || [];
+    await Promise.all(trasladoKeys.map(async k=>{
+      try{
+        const res = await localDraft.get(k);
+        if(res && res.value){
+          const shortKey = k.replace('handyman:traslado:', '');
+          trasladoAcceso[shortKey] = JSON.parse(res.value);
+        }
+      }catch(e){}
+    }));
+  }catch(e){ /* sin datos de traslados y acarreos previos */ }
+}
+
+// ---------------------------------------------------------------------------
+// Guardar / abrir progreso como archivo: a diferencia del borrador automático
+// (que vive solo en este navegador y no tiene nombre), esto empaqueta TODO el
+// estado actual en un único archivo .json que el proveedor nombra y guarda
+// donde quiera (USB, correo, OneDrive, otra computadora) y puede volver a
+// abrir después para seguir editando, incluso en otro dispositivo, antes de
+// "Generar PDF".
+// ---------------------------------------------------------------------------
+function todayISO(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+function sanitizarParaNombreArchivo(valor){
+  return (valor || '').toString().trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
+// Nombre del documento: Proveedor, Sucursal, Tipo de sucursal, Región, Fecha
+// de visita y Supervisor — los mismos "Datos de la visita" que se capturan
+// una sola vez arriba del formulario. Si algún campo aún no se ha llenado, se
+// omite (en vez de dejar huecos o guiones sueltos en el nombre).
+function nombreBaseDocumento(){
+  const partes = [
+    headerData.empresaProveedora, // Proveedor
+    headerData.sucursal,          // Sucursal / Tienda
+    headerData.tipo,              // Tipo de Sucursal
+    headerData.region,            // Región
+    headerData.fechaVisita || todayISO(), // Fecha de visita
+    headerData.encargado,         // Supervisor GS
+  ].map(sanitizarParaNombreArchivo).filter(Boolean);
+  return partes.length ? partes.join('_') : ('reporte_' + Date.now());
+}
+
+function construirPayloadProgreso(){
+  return {
+    tipo: 'handyman_progreso',
+    version: 1,
+    guardadoEn: new Date().toISOString(),
+    headerData,
+    photos,
+    observaciones,
+    observacionTipo,
+    cubiertaAcceso,
+    trasladoAcceso,
+    hojasExtra,
+    hojasExtraResp,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Guardar / Abrir, como en Word — pero guardado EN ESTE TELÉFONO O
+// COMPUTADORA (no como un archivo descargado): ningún navegador de celular
+// permite todavía que una página web reescriba un archivo ya descargado, así
+// que depender de eso siempre terminaba generando copias nuevas. Esto evita
+// el problema por completo: el reporte se guarda con nombre dentro del
+// propio navegador (IndexedDB), de la misma forma confiable en cualquier
+// teléfono o computadora.
+//
+//   · La PRIMERA vez que se presiona "Guardar", se le asigna el nombre
+//     armado con los datos del encabezado y se guarda con ese nombre.
+//   · De ahí en adelante, cada "Guardar" ACTUALIZA ese mismo documento — no
+//     crea uno nuevo — exactamente igual que Ctrl+S en Word.
+//   · "📂 Abrir" muestra los reportes ya guardados en este dispositivo, para
+//     continuar cualquiera de ellos (o seguir trabajando en varios al mismo
+//     tiempo, por ejemplo visitas distintas en el mismo día).
+//   · "🆕 Nuevo" limpia el formulario y suelta el nombre actual, para
+//     empezar un reporte distinto sin tocar los ya guardados.
+//
+// Importante: esto vive en el navegador de ESE dispositivo. Si el link se
+// abre dentro de WhatsApp, hay que usar la opción "Abrir en Chrome" o
+// "Abrir en Safari" del propio WhatsApp (no quedarse en su navegador
+// interno), porque algunas apps no conservan lo guardado de forma
+// confiable. Una vez abierto en Chrome/Safari, los reportes guardados ahí
+// se mantienen aunque se cierre la pestaña o se apague el teléfono.
+// ---------------------------------------------------------------------------
+const DOC_PREFIX = 'doc:';
+let nombreDocumentoActual = null;
+
+function actualizarEtiquetaDocumento(){
+  const el = document.getElementById('nombreDocumentoActual');
+  if (el) el.textContent = nombreDocumentoActual ? `📄 ${nombreDocumentoActual}` : 'Sin guardar todavía';
+}
+
+async function guardarCambios(){
+  if (fotosPendientes > 0) showToast('Terminando de procesar fotografías antes de guardar…');
+  await esperarFotosPendientes();
+
+  const esPrimerGuardado = !nombreDocumentoActual;
+  if (!nombreDocumentoActual) nombreDocumentoActual = nombreBaseDocumento();
+
+  const payload = construirPayloadProgreso();
+  const ok = await localDraft.set(DOC_PREFIX + nombreDocumentoActual, JSON.stringify(payload));
+  actualizarEtiquetaDocumento();
+
+  if (!ok) { showToast('No se pudo guardar. Intenta de nuevo.'); return; }
+  showToast(esPrimerGuardado
+    ? `Guardado como "${nombreDocumentoActual}". La próxima vez que presiones Guardar se actualizará este mismo reporte.`
+    : 'Cambios guardados.');
+}
+
+// ---------------------------------------------------------------------------
+// Compartir: guarda los cambios y arma un archivo HTML independiente con
+// todo el avance ya incrustado adentro (fotos y datos del formulario,
+// incluidas las 4 visitas), para enviarlo por el cuadro nativo de
+// "Compartir" del teléfono o computadora (WhatsApp, correo, Drive, etc.).
+// Si el navegador no soporta ese cuadro, descarga el archivo automáticamente
+// para que se envíe por cualquier otro medio. Al abrir el archivo recibido,
+// el formulario carga el reporte completo de inmediato y permite seguir
+// editando desde donde se quedó.
+// ---------------------------------------------------------------------------
+async function compartirReporte(){
+  try{
+    await guardarCambios();
+
+    // Cierra cualquier aviso o cuadro abierto en este momento, para que el
+    // archivo compartido no se abra con algo atorado en pantalla.
+    const toastEl = document.getElementById('toast');
+    if (toastEl) toastEl.classList.remove('show');
+    const pickerEl = document.getElementById('docPickerOverlay');
+    if (pickerEl) pickerEl.classList.remove('show');
+    const loadingEl = document.getElementById('loadingOverlay');
+    if (loadingEl) loadingEl.style.display = 'none';
+
+    const payload = construirPayloadProgreso();
+    payload.nombreDocumento = nombreDocumentoActual;
+    // Escapa "<" para que ningún texto capturado (por ejemplo, dentro de una
+    // observación) pueda cerrar la etiqueta <script> y romper el archivo.
+    const json = JSON.stringify(payload).replace(/</g, '\\u003c');
+    const datosScriptTag = `<script>window.__DATOS_COMPARTIDOS__ = ${json};<\/script>`;
+
+    const outer = document.documentElement.outerHTML;
+    const htmlCompartido = '<!DOCTYPE html>\n' + outer.replace(/<head[^>]*>/, m => m + '\n' + datosScriptTag);
+
+    const nombreArchivo = (nombreDocumentoActual || 'reporte') + '.html';
+    const blob = new Blob([htmlCompartido], { type: 'text/html' });
+    const file = new File([blob], nombreArchivo, { type: 'text/html' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: nombreDocumentoActual || 'Reporte Handyman',
+        text: 'Te comparto este reporte para que puedas continuar editándolo. Ábrelo con Chrome o Safari.',
+      });
+      showToast('Reporte compartido.');
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nombreArchivo;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('Este navegador no permite compartir directamente: se descargó el archivo para que lo envíes por tu cuenta.');
+    }
+  }catch(e){
+    if (e && e.name === 'AbortError') return; // la persona cerró el cuadro de compartir sin elegir nada
+    showToast('No se pudo compartir el reporte. Intenta de nuevo.');
+  }
+}
+
+async function listarDocumentosGuardados(){
+  const listado = await localDraft.list(DOC_PREFIX);
+  const keys = (listado && listado.keys) || [];
+  const docs = [];
+  for (const k of keys) {
+    try{
+      const res = await localDraft.get(k);
+      if (res && res.value) {
+        const data = JSON.parse(res.value);
+        docs.push({ key: k, nombre: k.slice(DOC_PREFIX.length), guardadoEn: data.guardadoEn || '' });
+      }
+    }catch(e){ /* registro dañado: se omite de la lista */ }
+  }
+  docs.sort((a, b) => (b.guardadoEn || '').localeCompare(a.guardadoEn || ''));
+  return docs;
+}
+
+async function abrirListaDocumentos(){
+  const lista = document.getElementById('listaDocumentos');
+  lista.innerHTML = '<div class="doc-vacio">Cargando…</div>';
+  document.getElementById('docPickerOverlay').classList.add('show');
+
+  const docs = await listarDocumentosGuardados();
+  if (!docs.length) {
+    lista.innerHTML = '<div class="doc-vacio">Todavía no hay ningún reporte guardado en este dispositivo.</div>';
+    return;
+  }
+  lista.innerHTML = docs.map(d => `
+    <div class="doc-item">
+      <div class="doc-info">
+        <b>${escapeHtml(d.nombre)}</b>
+        <span>${d.guardadoEn ? new Date(d.guardadoEn).toLocaleString('es-GT') : ''}</span>
+      </div>
+      <div class="doc-acciones">
+        <button class="btn btn-doc-continuar" onclick="continuarDocumento('${d.key.replace(/'/g, "\\'")}')">Continuar</button>
+        <button class="btn btn-doc-borrar" onclick="borrarDocumento('${d.key.replace(/'/g, "\\'")}')" aria-label="Eliminar">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function cerrarListaDocumentos(){
+  document.getElementById('docPickerOverlay').classList.remove('show');
+}
+
+async function continuarDocumento(key){
+  try{
+    const res = await localDraft.get(key);
+    if (!res || !res.value) { showToast('No se pudo abrir ese reporte.'); return; }
+    const data = JSON.parse(res.value);
+    nombreDocumentoActual = key.slice(DOC_PREFIX.length);
+    cerrarListaDocumentos();
+    await aplicarProgreso(data);
+    actualizarEtiquetaDocumento();
+    showToast('Reporte cargado. Puedes seguir editando.');
+  }catch(e){
+    showToast('No se pudo abrir ese reporte.');
+  }
+}
+
+async function borrarDocumento(key){
+  await localDraft.delete(key);
+  if (nombreDocumentoActual && (DOC_PREFIX + nombreDocumentoActual) === key) {
+    // Se borró el reporte que está abierto ahora mismo: se suelta el nombre
+    // para que un próximo "Guardar" no reviva, sin querer, el mismo registro.
+    nombreDocumentoActual = null;
+    actualizarEtiquetaDocumento();
+  }
+  await abrirListaDocumentos(); // refrescar la lista
+}
+
+// Reemplaza TODO el estado actual del formulario por el del reporte elegido, lo
+// vuelve a dibujar y lo deja guardado también en el borrador automático de
+// este navegador (para que, si cierra la pestaña, siga desde aquí).
+function mostrarCargaProgreso(){
+  const overlay = document.getElementById('loadingOverlay');
+  if (overlay) overlay.classList.add('show');
+}
+function actualizarCargaProgreso(pct){
+  const el = document.getElementById('loadingPct');
+  if (el) el.textContent = pct + '%';
+}
+function ocultarCargaProgreso(){
+  const overlay = document.getElementById('loadingOverlay');
+  if (overlay) overlay.classList.remove('show');
+}
+
+async function aplicarProgreso(data){
+  headerData = data.headerData || {};
+  photos = data.photos || {};
+  observaciones = data.observaciones || {};
+  observacionTipo = data.observacionTipo || {};
+  cubiertaAcceso = data.cubiertaAcceso || {};
+  trasladoAcceso = data.trasladoAcceso || {};
+  hojasExtra = data.hojasExtra || {};
+  hojasExtraResp = data.hojasExtraResp || {};
+
+  const cantidadFotos = Object.keys(photos).length;
+  renderHeaderFields();
+
+  // Con muchas fotografías ya guardadas, reconstruir todo de golpe puede
+  // tardar y, sin avisar, la pantalla se ve como si estuviera congelada. Por
+  // eso aquí se muestra un aviso de carga y las fotos se vuelven a dibujar
+  // por lotes, cediendo el control al navegador entre cada uno.
+  if (cantidadFotos > 15) {
+    mostrarCargaProgreso();
+    await new Promise(r => requestAnimationFrame(r)); // deja pintar el aviso antes de empezar
+    await renderCategoriesAsync(actualizarCargaProgreso);
+    ocultarCargaProgreso();
+  } else {
+    renderCategories();
+  }
+
+  refreshProgress();
+  habilitarLimpiar();
+
+  // Se guarda también en el borrador automático de este navegador, por si se
+  // cierra la pestaña antes del siguiente "Guardar" — pero SIN bloquear a la
+  // persona: el progreso ya se ve completo en pantalla aunque esto tarde
+  // unos segundos más trabajando de fondo.
+  (async () => {
+    try{
+      await localDraft.set('handyman:header', JSON.stringify(headerData));
+      await Promise.all(Object.keys(photos).map(k=>localDraft.set('handyman:photo:' + k, photos[k])));
+      await Promise.all(Object.keys(observaciones).map(k=>localDraft.set('handyman:obs:' + k, observaciones[k] || '')));
+      await Promise.all(Object.keys(observacionTipo).map(k=>localDraft.set('handyman:obstype:' + k, observacionTipo[k] || '')));
+      await Promise.all(Object.keys(cubiertaAcceso).map(k=>localDraft.set('handyman:cubierta:' + k, JSON.stringify(cubiertaAcceso[k] || {}))));
+      await Promise.all(Object.keys(trasladoAcceso).map(k=>localDraft.set('handyman:traslado:' + k, JSON.stringify(trasladoAcceso[k] || {}))));
+      await Promise.all(Object.keys(hojasExtra).map(k=>localDraft.set('handyman:hojasextra:' + k, JSON.stringify({ count: hojasExtra[k]||0, resp: hojasExtraResp[k]||'' }))));
+    }catch(e){ /* el progreso ya quedó aplicado en pantalla aunque no se pudiera actualizar el borrador local */ }
+  })();
+}
+
+// ---------------------------------------------------------------------------
+// Exportar / imprimir: abre el diálogo nativo del navegador. El proveedor solo
+// tiene que elegir "Guardar como PDF" — no se requiere instalar nada.
+// ---------------------------------------------------------------------------
+function prepararEImprimir(){
+  document.querySelectorAll('.category').forEach(el=>el.classList.add('open'));
+  showToast('Elige "Guardar como PDF" en el cuadro de impresión');
+  setTimeout(()=>window.print(), 300);
+  habilitarLimpiar();
+}
+
+function habilitarLimpiar(){
+  const btn = document.getElementById('btnLimpiar');
+  btn.disabled = false;
+  btn.classList.add('enabled');
+}
+
+// ---------------------------------------------------------------------------
+// Nuevo: a diferencia de "Limpiar todo" (que solo se habilita después de
+// generar el PDF, pensado para cuando ya se terminó), este botón siempre está
+// disponible para empezar un reporte distinto desde cero — borra todas las
+// selecciones (fotos, observaciones, cubierta, datos generales) del borrador
+// actual. Pide confirmación con un segundo toque en el mismo botón, igual que
+// "Limpiar todo".
+// ---------------------------------------------------------------------------
+let nuevoArmado = false;
+let nuevoArmadoTimer = null;
+function onClickNuevo(){
+  const btn = document.getElementById('btnNuevo');
+  if(!nuevoArmado){
+    nuevoArmado = true;
+    btn.textContent = '⚠️ Confirmar: empezar de nuevo';
+    nuevoArmadoTimer = setTimeout(()=>{
+      nuevoArmado = false;
+      btn.textContent = '🆕 Nuevo';
+    }, 4000);
+    return;
+  }
+  clearTimeout(nuevoArmadoTimer);
+  nuevoArmado = false;
+  btn.textContent = '🆕 Nuevo';
+  ejecutarLimpieza();
+}
+
+// ---------------------------------------------------------------------------
+// Limpiar todo: solo se habilita después de generar el PDF (ver
+// habilitarLimpiar). Pide confirmación con un segundo toque en el mismo botón
+// en vez de un diálogo nativo (más confiable dentro de este entorno).
+// ---------------------------------------------------------------------------
+let limpiarArmado = false;
+let limpiarArmadoTimer = null;
+function onClickLimpiar(){
+  const btn = document.getElementById('btnLimpiar');
+  if(btn.disabled) return;
+  if(!limpiarArmado){
+    limpiarArmado = true;
+    btn.textContent = '⚠️ Confirmar borrado';
+    limpiarArmadoTimer = setTimeout(()=>{
+      limpiarArmado = false;
+      btn.textContent = '🗑️ Limpiar todo';
+    }, 4000);
+    return;
+  }
+  clearTimeout(limpiarArmadoTimer);
+  limpiarArmado = false;
+  ejecutarLimpieza();
+}
+
+async function ejecutarLimpieza(){
+  const btn = document.getElementById('btnLimpiar');
+  btn.textContent = '🗑️ Limpiar todo';
+  headerData = {};
+  photos = {};
+  observaciones = {};
+  observacionTipo = {};
+  cubiertaAcceso = {};
+  trasladoAcceso = {};
+  hojasExtra = {};
+  hojasExtraResp = {};
+  // Se suelta el nombre del reporte que estaba abierto (sin borrarlo de lo ya
+  // guardado): el próximo "Guardar" va a crear/usar un nombre nuevo según los
+  // datos de encabezado que se llenen a partir de ahora.
+  nombreDocumentoActual = null;
+  actualizarEtiquetaDocumento();
+  // "Nuevo" suele significar que se empieza a visitar otra sucursal: se pide
+  // una ubicación fresca en vez de reutilizar la de la visita anterior.
+  avisoUbicacionMostrado = false;
+  precalentarUbicacion(true);
+
+  try{
+    const listado = await localDraft.list('handyman:photo:');
+    const keys = (listado && listado.keys) || [];
+    await Promise.all(keys.map(k=>localDraft.delete(k).catch(()=>{})));
+  }catch(e){ /* nada que borrar */ }
+  try{
+    const listadoObs = await localDraft.list('handyman:obs:');
+    const obsKeys = (listadoObs && listadoObs.keys) || [];
+    await Promise.all(obsKeys.map(k=>localDraft.delete(k).catch(()=>{})));
+  }catch(e){ /* nada que borrar */ }
+  try{
+    const listadoObsTipo = await localDraft.list('handyman:obstype:');
+    const obsTipoKeys = (listadoObsTipo && listadoObsTipo.keys) || [];
+    await Promise.all(obsTipoKeys.map(k=>localDraft.delete(k).catch(()=>{})));
+  }catch(e){ /* nada que borrar */ }
+  try{
+    const listadoCubierta = await localDraft.list('handyman:cubierta:');
+    const cubiertaKeys = (listadoCubierta && listadoCubierta.keys) || [];
+    await Promise.all(cubiertaKeys.map(k=>localDraft.delete(k).catch(()=>{})));
+  }catch(e){ /* nada que borrar */ }
+  try{
+    const listadoTraslado = await localDraft.list('handyman:traslado:');
+    const trasladoKeys = (listadoTraslado && listadoTraslado.keys) || [];
+    await Promise.all(trasladoKeys.map(k=>localDraft.delete(k).catch(()=>{})));
+  }catch(e){ /* nada que borrar */ }
+  try{
+    const listadoHojasExtra = await localDraft.list('handyman:hojasextra:');
+    const hojasExtraKeys = (listadoHojasExtra && listadoHojasExtra.keys) || [];
+    await Promise.all(hojasExtraKeys.map(k=>localDraft.delete(k).catch(()=>{})));
+  }catch(e){ /* nada que borrar */ }
+  try{ await localDraft.delete('handyman:header'); }catch(e){ /* nada que borrar */ }
+
+  renderHeaderFields();
+  renderCategories();
+  refreshProgress();
+  btn.disabled = true;
+  btn.classList.remove('enabled');
+  showToast('Formulario reiniciado');
+}
+
+async function restaurarDatosCompartidosSiHay(){
+  if (!window.__DATOS_COMPARTIDOS__) return false;
+  try{
+    const data = window.__DATOS_COMPARTIDOS__;
+    nombreDocumentoActual = data.nombreDocumento || null;
+    await aplicarProgreso(data);
+    actualizarEtiquetaDocumento();
+    showToast('Reporte recibido. Puedes continuar editando.');
+    return true;
+  }catch(e){
+    showToast('No se pudo cargar el reporte recibido.');
+    return false;
+  }
+}
+
+(async function init(){
+  // El link que se comparte (por WhatsApp o cualquier otro medio) siempre
+  // abre en blanco, como "🆕 Nuevo", SALVO que el archivo traiga un reporte
+  // incrustado (botón "🔗 Compartir"), en cuyo caso se carga ese avance. Para
+  // continuar un reporte que ya se guardó antes en ESTE MISMO dispositivo, se
+  // usa el botón "📂 Abrir" — ahí aparece listado por su nombre (los datos
+  // del encabezado) y, al elegir "Continuar", se carga con todo el avance tal
+  // como quedó.
+  const yaSeCargoCompartido = await restaurarDatosCompartidosSiHay();
+  if (!yaSeCargoCompartido) {
+    renderHeaderFields();
+    renderCategories();
+  }
+  refreshProgress();
+  actualizarEtiquetaDocumento();
+  precalentarUbicacion();
+})();
+
+// Registra el service worker (lo que permite "Agregar a pantalla de inicio"
+// y que la app abra rápido aunque la señal sea mala). Si el navegador no
+// lo soporta, la app sigue funcionando igual, solo sin esta mejora.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>
